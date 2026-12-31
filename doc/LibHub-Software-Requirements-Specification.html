@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Requirements Specification (SRS) - LibHub</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --accent: #d97706;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --code-bg: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 290px;
+            background-color: #0f172a;
+            color: #f8fafc;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 24px 20px;
+            border-right: 1px solid #1e293b;
+        }
+
+        .sidebar-brand {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .nav-group {
+            margin-bottom: 18px;
+        }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .nav-link:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        .nav-link.sub {
+            padding-left: 22px;
+            font-size: 0.83rem;
+            color: #94a3b8;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 290px;
+            flex: 1;
+            padding: 40px 56px;
+            max-width: 1200px;
+        }
+
+        /* Document Header */
+        .doc-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 36px 40px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            background-color: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            letter-spacing: 0.04em;
+        }
+
+        .doc-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .doc-desc {
+            color: #cbd5e1;
+            font-size: 1rem;
+            margin-bottom: 24px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            background-color: rgba(255, 255, 255, 0.07);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .meta-item span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        /* Sections & Cards */
+        section {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            color: #0f172a;
+            margin: 24px 0 12px 0;
+        }
+
+        p {
+            margin-bottom: 14px;
+        }
+
+        ul, ol {
+            margin-left: 22px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 18px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Badges & Tags */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .badge-id { background-color: #e0e7ff; color: #1e40af; }
+        .badge-br { background-color: #fef3c7; color: #92400e; }
+        .badge-must { background-color: #fee2e2; color: #991b1b; }
+        .badge-ext { background-color: #ccfbf1; color: #115e59; }
+        .badge-status { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+        /* Callout / Note Boxes */
+        .callout {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 18px 0;
+            font-size: 0.92rem;
+        }
+
+        /* Use Case Cards */
+        .uc-box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .uc-header {
+            background-color: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .uc-body {
+            padding: 16px 18px;
+        }
+
+        .uc-grid {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+        .uc-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Architecture Diagram CSS */
+        .arch-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .arch-layer {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px 20px;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .arch-layer.domain {
+            border: 2px solid var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            background-color: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #be185d;
+        }
+
+        .formula-box {
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+
+        @media print {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            section { break-inside: avoid; box-shadow: none; }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">📚 LibHub SRS</div>
+        <div class="sidebar-subtitle">Đặc tả Yêu cầu Phần mềm (v1.0)<br>Học phần IN4211 – ĐH Đồng Tháp</div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">1. Tổng quan</div>
+            <a href="#sec-1" class="nav-link">1.1 Mục tiêu & Bối cảnh</a>
+            <a href="#sec-1-2" class="nav-link">1.2 Phạm vi Hệ thống (In/Out Scope)</a>
+            <a href="#sec-1-3" class="nav-link">1.3 Thuật ngữ & Định nghĩa</a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">2. Tác nhân & Phân quyền</div>
+            <a href="#sec-2" class="nav-link">2.1 Hồ sơ Tác nhân (Actors)</a>
+            <a href="#sec-2-2" class="nav-link">2.2 Ma trận Phân quyền (RBAC)</a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">3. Quy tắc Nghiệp vụ</div>
+            <a href="#sec-3" class="nav-link">3.1 Danh mục Quy tắc (QT01–QT11)</a>
+            <a href="#sec-3-2" class="nav-link">3.2 Vòng đời Trạng thái (State)</a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">4. Đặc tả Chức năng Cốt lõi</div>
+            <a href="#sec-4-1" class="nav-link sub">FR-01: Xác thực & Tài khoản</a>
+            <a href="#sec-4-2" class="nav-link sub">FR-02: Danh mục Sách & Bản sao</a>
+            <a href="#sec-4-3" class="nav-link sub">FR-03: Bạn đọc & Thẻ QR Động</a>
+            <a href="#sec-4-4" class="nav-link sub">FR-04: Lưu thông (Mượn/Trả/Gia hạn)</a>
+            <a href="#sec-4-5" class="nav-link sub">FR-05–07: Đặt trước, Phạt & Báo cáo</a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">5. Chức năng Mở rộng</div>
+            <a href="#sec-5" class="nav-link">5.1 Đề xuất Các gói Mở rộng</a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">6. Dữ liệu & Phi chức năng</div>
+            <a href="#sec-6" class="nav-link">6.1 Mô hình Thực thể Domain</a>
+            <a href="#sec-7" class="nav-link">7.1 Kiến trúc & Phi chức năng</a>
+            <a href="#sec-8" class="nav-link">8.1 Tiêu chí Nghiệm thu & Kiểm thử</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DOCUMENT HEADER -->
+        <header class="doc-header">
+            <div class="doc-badge">SOFTWARE REQUIREMENTS SPECIFICATION (SRS) • IEEE 830 / ISO 29148</div>
+            <h1 class="doc-title">Hệ thống Quản lý Thư viện Trường Đại học – LibHub</h1>
+            <p class="doc-desc">Tài liệu đặc tả chi tiết nghiệp vụ, quy tắc miền (Domain Business Rules), luồng xử lý chức năng và ràng buộc kỹ thuật phục vụ thiết kế hướng đối tượng và phát triển hệ thống.</p>
+            <div class="meta-grid">
+                <div class="meta-item"><span>Mã đề tài</span><strong>ĐT01 – LibHub</strong></div>
+                <div class="meta-item"><span>Đơn vị đào tạo</span><strong>Khoa CN&KT – ĐH Đồng Tháp</strong></div>
+                <div class="meta-item"><span>Học phần</span><strong>Phát triển PM Hướng đối tượng (IN4211)</strong></div>
+                <div class="meta-item"><span>Giảng viên hướng dẫn</span><strong>ThS. Nguyễn Tuấn Kiệt</strong></div>
+                <div class="meta-item"><span>Vai trò soạn thảo</span><strong>Business Analyst (BA)</strong></div>
+                <div class="meta-item"><span>Phiên bản / Trạng thái</span><strong>v1.0 – Baseline Draft</strong></div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="sec-1">
+            <h2>1. Giới thiệu & Phạm vi Hệ thống</h2>
+            
+            <h3>1.1 Mục tiêu nghiệp vụ (Business Objectives)</h3>
+            <p><strong>LibHub</strong> được xây dựng nhằm số hóa và tự động hóa quy trình vận hành thư viện tại trường đại học, giải quyết các bài toán cốt lõi sau:</p>
+            <ul>
+                <li><strong>Kiểm soát tồn kho theo từng bản thể vật lý:</strong> Phân biệt rạch ròi giữa thông tin đầu sách (Title/Metadata) và từng cuốn sách vật lý trên kệ (BookCopy) với mã định danh và trạng thái riêng.</li>
+                <li><strong>Chính xác hóa quy trình lưu thông:</strong> Tự động kiểm tra điều kiện mượn, tính hạn trả, tính tiền phạt quá hạn/hư hỏng và điều phối hàng chờ đặt trước dựa trên tập quy tắc nghiệp vụ chặt chẽ.</li>
+                <li><strong>Định danh hiện đại & an toàn:</strong> Ứng dụng thẻ bạn đọc tích hợp mã QR động ký số chống giả mạo và chụp màn hình.</li>
+                <li><strong>Minh bạch dữ liệu:</strong> Cung cấp số liệu thống kê theo thời gian thực phục vụ công tác quản lý và bổ sung tài nguyên thư viện.</li>
+            </ul>
+
+            <h3 id="sec-1-2">1.2 Phạm vi Hệ thống (System Scope)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Phân loại</th>
+                            <th>Hạng mục chức năng / kỹ thuật</th>
+                            <th style="width: 25%;">Ghi chú triển khai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-must">IN SCOPE (Cốt lõi)</span></td>
+                            <td>Xác thực JWT, phân quyền RBAC; Quản lý danh mục đầu sách, tác giả, thể loại, bản sao vật lý; Quản lý hồ sơ bạn đọc & thẻ QR động; Quy trình mượn, trả, gia hạn, đặt trước, xử lý phạt; Báo cáo thống kê.</td>
+                            <td>Bắt buộc hoàn thiện 100% và đóng gói qua Docker Compose.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-ext">IN SCOPE (Mở rộng)</span></td>
+                            <td>Lựa chọn tối thiểu <strong>2–3 tính năng nâng cao</strong>: (1) Thẻ QR động xoay vòng 30–60s; (2) Trợ lý AI gợi ý sách dựa trên danh mục thực; (3) Dự báo nhu cầu mượn & cảnh báo trễ hạn; (4) Dịch vụ thông báo tự động.</td>
+                            <td>Mỗi thành viên phụ trách chính một module mở rộng.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-status">OUT OF SCOPE</span></td>
+                            <td>Cổng thanh toán trực tuyến (VNPay, Momo, Banking); Ứng dụng di động Native (iOS/Android); Hệ thống gợi ý sách bằng mô hình AI tự huấn luyện (Deep Learning phức tạp).</td>
+                            <td>Thu tiền phạt thực hiện trực tiếp tại quầy và ghi nhận trên hệ thống.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="sec-1-3">1.3 Thuật ngữ & Định nghĩa</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Thuật ngữ</th>
+                            <th>Định nghĩa trong nghiệp vụ LibHub</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Đầu sách (Book)</strong></td>
+                            <td>Thực thể đại diện cho thông tin thư mục chung của một ấn phẩm (Tên sách, ISBN, Tác giả, Thể loại, NXB, Năm xuất bản, Giá bìa).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bản sao sách (BookCopy)</strong></td>
+                            <td>Cuốn sách vật lý cụ thể thuộc một đầu sách. Một đầu sách có thể có nhiều bản sao, mỗi bản sao có mã vạch/mã định danh (Barcode/CopyCode) độc nhất.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phiếu mượn (Loan)</strong></td>
+                            <td>Giao dịch ghi nhận việc bạn đọc mượn một hoặc nhiều bản sao sách (<code>LoanItem</code>) tại một thời điểm, có ngày mượn và hạn trả cụ thể.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Token QR Động</strong></td>
+                            <td>Chuỗi mã hóa có chữ ký số HMAC chứa định danh thẻ và dấu thời gian (timestamp), tự động vô hiệu hóa sau 30–60 giây.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ACTORS & RBAC -->
+        <section id="sec-2">
+            <h2>2. Tác nhân Hệ thống & Ma trận Phân quyền</h2>
+            
+            <h3>2.1 Mô tả Tác nhân (Actors)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Vai trò (Role)</th>
+                            <th style="width: 22%;">Mã định danh</th>
+                            <th>Mô tả & Trách nhiệm chính</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Quản trị viên</strong></td>
+                            <td><code>Admin</code></td>
+                            <td>Quản lý tài khoản nhân sự (Thủ thư, Admin), phân quyền hệ thống, thiết lập tham số cấu hình nghiệp vụ (mức phạt/ngày, số ngày mượn mặc định, số sách tối đa, hệ số phạt mất/hỏng) và xem báo cáo tổng hợp toàn trường.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Thủ thư</strong></td>
+                            <td><code>Librarian</code></td>
+                            <td>Vận hành nghiệp vụ hằng ngày: quản lý danh mục đầu sách, nhập/cập nhật trạng thái bản sao, cấp/gia hạn/khóa thẻ bạn đọc, quét mã QR thực hiện cho mượn, nhận trả sách, xử lý đặt trước và thu tiền phạt.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bạn đọc</strong></td>
+                            <td><code>Reader</code></td>
+                            <td>Sinh viên hoặc giảng viên sử dụng thư viện: tra cứu tài liệu, xem thẻ QR cá nhân, theo dõi lịch sử mượn và công nợ phạt, yêu cầu gia hạn sách, đặt trước sách đang hết và tương tác với trợ lý gợi ý sách.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="sec-2-2">2.2 Ma trận Phân quyền Chức năng (RBAC Matrix)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nhóm chức năng / Endpoint</th>
+                            <th style="text-align:center;">Admin</th>
+                            <th style="text-align:center;">Librarian</th>
+                            <th style="text-align:center;">Reader</th>
+                            <th>Ràng buộc dữ liệu (Data Isolation)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cấu hình tham số hệ thống (mức phạt, hạn mượn)</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">👁️ (Xem)</td>
+                            <td style="text-align:center;">❌</td>
+                            <td>Chỉ Admin có quyền cập nhật tham số toàn cục.</td>
+                        </tr>
+                        <tr>
+                            <td>Quản lý tài khoản Thủ thư / Phân quyền</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">❌</td>
+                            <td style="text-align:center;">❌</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Quản lý Đầu sách, Tác giả, Thể loại, Bản sao</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">👁️ (Tra cứu)</td>
+                            <td>Reader chỉ xem thông tin công khai và số lượng bản sao sẵn sàng.</td>
+                        </tr>
+                        <tr>
+                            <td>Quản lý Bạn đọc & Thẻ thư viện (Cấp/Khóa/Gia hạn)</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">👁️ (Cá nhân)</td>
+                            <td>Reader chỉ xem được hồ sơ và mã QR của chính mình.</td>
+                        </tr>
+                        <tr>
+                            <td>Lập phiếu mượn / Xử lý trả sách / Thu tiền phạt</td>
+                            <td style="text-align:center;">❌</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">❌</td>
+                            <td>Bắt buộc thao tác bởi tài khoản Thủ thư đang đăng nhập.</td>
+                        </tr>
+                        <tr>
+                            <td>Gia hạn sách đang mượn & Đặt trước sách</td>
+                            <td style="text-align:center;">❌</td>
+                            <td style="text-align:center;">✅ (Hỗ trợ)</td>
+                            <td style="text-align:center;">✅</td>
+                            <td>Reader chỉ thao tác trên phiếu mượn của chính mình.</td>
+                        </tr>
+                        <tr>
+                            <td>Xem lịch sử mượn & Chi tiết khoản phạt</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">✅</td>
+                            <td>Reader bị chặn truy cập ID phiếu mượn của người khác (HTTP 403).</td>
+                        </tr>
+                        <tr>
+                            <td>Báo cáo & Thống kê toàn thư viện</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">✅</td>
+                            <td style="text-align:center;">❌</td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BUSINESS RULES -->
+        <section id="sec-3">
+            <h2>3. Quy tắc Nghiệp vụ Cốt lõi (Domain Business Rules)</h2>
+            
+            <div class="callout">
+                <strong>Nguyên tắc thiết kế hướng đối tượng (OOP):</strong> Toàn bộ 11 quy tắc nghiệp vụ dưới đây (<code>QT01</code> – <code>QT11</code>) phải được đóng gói trực tiếp bên trong các thực thể/dịch vụ của <strong>tầng Domain</strong> (ví dụ: <code>Reader.CanBorrow()</code>, <code>Loan.CalculateFine()</code>, <code>LibraryCard.ValidateQrToken()</code>), tuyệt đối không viết rải rác ở Controller và phải có Unit Test độc lập kiểm chứng.
+            </div>
+
+            <h3>3.1 Bảng Đặc tả Quy tắc Nghiệp vụ</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Mã QT</th>
+                            <th style="width: 24%;">Tên quy tắc</th>
+                            <th>Mô tả điều kiện & Công thức xử lý</th>
+                            <th style="width: 20%;">Thực thể Domain</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-br">QT01</span></td>
+                            <td>Giới hạn số sách mượn</td>
+                            <td>Mỗi bạn đọc chỉ được giữ tối đa <strong>5 cuốn sách</strong> (<code>Active LoanItems &lt;= 5</code>) tại cùng một thời điểm. Nếu tổng số sách đang mượn + số sách sắp mượn &gt; 5, từ chối giao dịch.</td>
+                            <td><code>Reader</code>, <code>Loan</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT02</span></td>
+                            <td>Hiệu lực thẻ bạn đọc</td>
+                            <td>Bạn đọc chỉ được mượn sách khi thẻ thư viện đang ở trạng thái <code>Active</code> và chưa quá ngày hết hạn (<code>ExpiryDate &gt;= CurrentDate</code>). Thẻ <code>Expired</code> hoặc <code>Locked</code> bị từ chối.</td>
+                            <td><code>LibraryCard</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT03</span></td>
+                            <td>Thời hạn mượn & Gia hạn</td>
+                            <td>Thời hạn mượn mặc định là <strong>14 ngày</strong> kể từ ngày mượn. Mỗi bản sao trong phiếu được gia hạn tối đa <strong>2 lần</strong> (mỗi lần cộng thêm số ngày cấu hình). Không cho phép gia hạn nếu đầu sách đó đang có người đặt trước (<code>Reservation</code> ở trạng thái chờ) hoặc sách đã quá hạn.</td>
+                            <td><code>Loan</code>, <code>LoanItem</code>, <code>Reservation</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT04</span></td>
+                            <td>Tính phạt trả trễ</td>
+                            <td>Nếu <code>ReturnDate &gt; DueDate</code>, số ngày trễ <code>D = Ceil(ReturnDate - DueDate)</code>.
+                                <div class="formula-box">Tiền phạt = Min(D × Đơn giá phạt/ngày, Giá bìa sách)</div>
+                                <em>(Ví dụ: đơn giá 2.000đ/ngày/cuốn, mức phạt tối đa không vượt quá 100% giá trị cuốn sách).</em>
+                            </td>
+                            <td><code>LoanItem</code>, <code>Fine</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT05</span></td>
+                            <td>Chặn mượn khi nợ phạt</td>
+                            <td>Bạn đọc còn bất kỳ khoản phạt nào ở trạng thái <code>Unpaid</code> (<code>TotalUnpaidFine &gt; 0</code>) sẽ không được lập phiếu mượn mới cho đến khi thanh toán xong.</td>
+                            <td><code>Reader</code>, <code>Fine</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT06</span></td>
+                            <td>Trạng thái bản sao cho mượn</td>
+                            <td>Chỉ những bản sao vật lý (<code>BookCopy</code>) có trạng thái <code>Available</code> mới được phép thêm vào phiếu mượn. Các bản sao <code>Borrowed</code>, <code>Reserved</code>, <code>Lost</code>, <code>Damaged</code> đều không hợp lệ.</td>
+                            <td><code>BookCopy</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT07</span></td>
+                            <td>Phạt làm hỏng hoặc mất sách</td>
+                            <td>Khi trả sách ghi nhận tình trạng <code>Damaged</code> hoặc <code>Lost</code>, hệ thống tạo khoản phạt theo công thức:
+                                <div class="formula-box">Tiền phạt = Giá bìa sách × Hệ số phạt</div>
+                                <em>(Ví dụ: hệ số 1.0 – 1.5 cho mất sách, 0.3 – 0.5 cho hư hỏng tùy cấu hình Admin).</em>
+                            </td>
+                            <td><code>BookCopy</code>, <code>Fine</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT08</span></td>
+                            <td>Hàng chờ đặt trước (FIFO)</td>
+                            <td>Khi một đầu sách không còn bản sao <code>Available</code>, bạn đọc có thể đặt trước. Hệ thống xếp hàng theo thứ tự thời gian tạo (FIFO). Khi có bản sao được trả, hệ thống chuyển bản sao sang <code>Reserved</code> và giữ cho người đứng đầu hàng tối đa <strong>48 giờ</strong>; quá 48 giờ tự động hủy lượt và chuyển người kế tiếp.</td>
+                            <td><code>Reservation</code>, <code>BookCopy</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT09</span></td>
+                            <td>Bảo mật Token QR động</td>
+                            <td>Mã QR hiển thị trên thẻ bạn đọc chứa token ký số (HMAC-SHA256) kèm timestamp. Token chỉ có hiệu lực tối đa <strong>60 giây</strong> (hoặc 30s theo cấu hình) và chỉ dùng một lần (chống replay attack).</td>
+                            <td><code>LibraryCard</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT10</span></td>
+                            <td>Ràng buộc xóa đầu sách</td>
+                            <td>Không cho phép xóa (hoặc vô hiệu hóa hoàn toàn) một đầu sách (<code>Book</code>) nếu đầu sách đó vẫn còn ít nhất một bản sao đang ở trạng thái <code>Borrowed</code> hoặc <code>Reserved</code>.</td>
+                            <td><code>Book</code>, <code>BookCopy</code></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-br">QT11</span></td>
+                            <td>Tính bất biến khi đã trả</td>
+                            <td>Một mục mượn (<code>LoanItem</code>) hoặc phiếu mượn (<code>Loan</code>) đã chuyển sang trạng thái <code>Returned</code> thì không được phép thực hiện thao tác trả lần thứ hai (đảm bảo tính lũy đẳng / tránh tính phạt trùng).</td>
+                            <td><code>Loan</code>, <code>LoanItem</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="sec-3-2">3.2 Vòng đời Chuyển đổi Trạng thái (State Transitions)</h3>
+            <p><strong>1. Vòng đời Bản sao sách (<code>BookCopy.Status</code>):</strong></p>
+            <ul>
+                <li><span class="badge badge-status">Available</span> &rarr; <em>(Lập phiếu mượn)</em> &rarr; <span class="badge badge-status">Borrowed</span></li>
+                <li><span class="badge badge-status">Borrowed</span> &rarr; <em>(Trả bình thường, không có đặt trước)</em> &rarr; <span class="badge badge-status">Available</span></li>
+                <li><span class="badge badge-status">Borrowed</span> &rarr; <em>(Trả bình thường, có hàng chờ đặt trước)</em> &rarr; <span class="badge badge-status">Reserved</span> &rarr; <em>(Nhận sách trong 48h)</em> &rarr; <span class="badge badge-status">Borrowed</span> (hoặc quá 48h &rarr; chuyển người tiếp theo / <span class="badge badge-status">Available</span>)</li>
+                <li><span class="badge badge-status">Borrowed</span> &rarr; <em>(Báo mất / Hư hỏng nặng)</em> &rarr; <span class="badge badge-status">Lost</span> / <span class="badge badge-status">Damaged</span></li>
+            </ul>
+
+            <p><strong>2. Vòng đời Thẻ bạn đọc (<code>LibraryCard.Status</code>):</strong></p>
+            <ul>
+                <li><span class="badge badge-status">Active</span> &harr; <span class="badge badge-status">Locked</span> (Thủ thư khóa/mở khóa khi vi phạm nội quy).</li>
+                <li><span class="badge badge-status">Active</span> &rarr; <em>(Ngày hiện tại &gt; ExpiryDate)</em> &rarr; <span class="badge badge-status">Expired</span> &rarr; <em>(Thủ thư gia hạn thẻ)</em> &rarr; <span class="badge badge-status">Active</span>.</li>
+            </ul>
+        </section>
+
+        <!-- SECTION 4: FUNCTIONAL SPECIFICATIONS -->
+        <section id="sec-4">
+            <h2>4. Đặc tả Yêu cầu Chức năng (Functional Requirements)</h2>
+
+            <!-- FR-01 -->
+            <h3 id="sec-4-1">4.1 Phân hệ Xác thực & Quản lý Tài khoản (FR-01)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã YC</th>
+                            <th style="width: 22%;">Tên chức năng</th>
+                            <th>Mô tả chi tiết & Luồng xử lý</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-id">FR-01.1</span></td>
+                            <td>Đăng ký & Cấp tài khoản</td>
+                            <td>Cho phép bạn đọc đăng ký tài khoản (hoặc Admin/Thủ thư khởi tạo). Mật khẩu bắt buộc băm bằng thuật toán <strong>BCrypt</strong> trước khi lưu xuống CSDL.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-01.2</span></td>
+                            <td>Đăng nhập & Cấp phát JWT</td>
+                            <td>Xác thực thông tin đăng nhập, trả về cặp <code>AccessToken</code> (JWT chứa <code>UserId</code>, <code>Role</code>, thời hạn ngắn) và <code>RefreshToken</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-01.3</span></td>
+                            <td>Làm mới Token & Đổi mật khẩu</td>
+                            <td>Cung cấp endpoint làm mới Access Token qua Refresh Token; cho phép người dùng đổi mật khẩu sau khi xác minh mật khẩu cũ hợp lệ.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FR-02 -->
+            <h3 id="sec-4-2">4.2 Phân hệ Quản lý Danh mục Sách & Bản sao (FR-02)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã YC</th>
+                            <th style="width: 22%;">Tên chức năng</th>
+                            <th>Mô tả chi tiết & Ràng buộc dữ liệu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-id">FR-02.1</span></td>
+                            <td>CRUD Tác giả & Thể loại</td>
+                            <td>Thêm, sửa, xóa, xem danh sách Tác giả (<code>Author</code>) và Thể loại (<code>Category</code>). Không cho xóa nếu đang liên kết với đầu sách hiện hữu.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-02.2</span></td>
+                            <td>CRUD Đầu sách (Book)</td>
+                            <td>Quản lý thông tin: Mã ISBN (duy nhất), Tên sách, Tác giả, Thể loại, Nhà xuất bản, Năm xuất bản, Giá bìa (<code>Price</code> - dùng tính phạt), Mô tả, URL Ảnh bìa. Áp dụng <strong>QT10</strong> khi xóa.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-02.3</span></td>
+                            <td>Quản lý Bản sao (BookCopy)</td>
+                            <td>Tạo một hoặc nhiều bản sao cho một đầu sách. Mỗi bản sao có mã vạch riêng (<code>CopyCode</code>, VD: <code>BK001-C01</code>), vị trí kệ và trạng thái (<code>Available</code>, <code>Borrowed</code>, <code>Reserved</code>, <code>Lost</code>, <code>Damaged</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-02.4</span></td>
+                            <td>Tra cứu & Lọc sách</td>
+                            <td>Hỗ trợ tìm kiếm đa điều kiện (Tên sách, Tác giả, ISBN, Thể loại) kèm phân trang; hiển thị rõ tổng số bản sao và số bản sao <code>Available</code>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FR-03 -->
+            <h3 id="sec-4-3">4.3 Phân hệ Quản lý Bạn đọc & Thẻ QR Động (FR-03)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã YC</th>
+                            <th style="width: 22%;">Tên chức năng</th>
+                            <th>Mô tả chi tiết & Luồng xử lý</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-id">FR-03.1</span></td>
+                            <td>Quản lý hồ sơ Bạn đọc</td>
+                            <td>CRUD thông tin bạn đọc: Mã sinh viên/giảng viên (duy nhất), Họ tên, Lớp/Đơn vị, Email, Số điện thoại.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-03.2</span></td>
+                            <td>Cấp, Gia hạn & Khóa thẻ</td>
+                            <td>Mỗi bạn đọc sở hữu một thẻ thư viện (<code>LibraryCard</code>) có số thẻ, ngày cấp, ngày hết hạn. Thủ thư có quyền gia hạn thời hạn thẻ, khóa thẻ (khi vi phạm) hoặc mở khóa.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-03.3</span></td>
+                            <td>Sinh & Xác thực Mã QR Động</td>
+                            <td>
+                                <strong>Phía Bạn đọc:</strong> Gọi API lấy payload QR động mỗi 30–60 giây. Payload chỉ chứa <code>CardNumber</code>, <code>Timestamp</code>, <code>Nonce</code> và chữ ký <code>HMAC-SHA256</code> (không chứa mật khẩu/thông tin nhạy cảm).<br>
+                                <strong>Phía Thủ thư:</strong> Quét QR để xác thực chữ ký, kiểm tra thời hạn 60s (<strong>QT09</strong>) và hiệu lực thẻ (<strong>QT02</strong>). Trả về mã lỗi tường minh nếu QR hết hạn hoặc thẻ bị khóa.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FR-04 -->
+            <h3 id="sec-4-4">4.4 Phân hệ Nghiệp vụ Lưu thông: Mượn – Trả – Gia hạn (FR-04)</h3>
+
+            <div class="uc-box">
+                <div class="uc-header">
+                    <span>Use Case UC-01: Lập Phiếu Mượn Sách (Borrow Books)</span>
+                    <span class="badge badge-id">FR-04.1</span>
+                </div>
+                <div class="uc-body">
+                    <div class="uc-grid">
+                        <div class="uc-label">Tác nhân chính:</div>
+                        <div>Thủ thư (<code>Librarian</code>) thao tác trực tiếp cùng Bạn đọc (<code>Reader</code>).</div>
+                        <div class="uc-label">Tiền điều kiện:</div>
+                        <div>Thủ thư đã đăng nhập; Bạn đọc xuất trình thẻ QR động hoặc mã thẻ.</div>
+                        <div class="uc-label">Luồng chính (Main Flow):</div>
+                        <div>
+                            <ol>
+                                <li>Thủ thư quét mã QR trên ứng dụng của bạn đọc (hoặc nhập mã thẻ). Hệ thống giải mã và kiểm tra chữ ký + thời hạn token (<strong>QT09</strong>).</li>
+                                <li>Hệ thống kiểm tra điều kiện bạn đọc: Thẻ đang <code>Active</code> và chưa hết hạn (<strong>QT02</strong>); Bạn đọc không có khoản phạt chưa thanh toán (<strong>QT05</strong>).</li>
+                                <li>Thủ thư quét/nhập danh sách mã bản sao sách (<code>CopyCode</code>) bạn đọc muốn mượn.</li>
+                                <li>Hệ thống kiểm tra từng bản sao phải ở trạng thái <code>Available</code> (<strong>QT06</strong>) và tổng số sách đang giữ + sách mượn mới &le; 5 cuốn (<strong>QT01</strong>).</li>
+                                <li>Hệ thống khởi tạo thực thể <code>Loan</code> và các <code>LoanItem</code> với <code>DueDate = BorrowDate + 14 ngày</code> (<strong>QT03</strong>), đồng thời chuyển trạng thái các <code>BookCopy</code> sang <code>Borrowed</code>.</li>
+                            </ol>
+                        </div>
+                        <div class="uc-label">Luồng ngoại lệ:</div>
+                        <div>Nếu vi phạm bất kỳ quy tắc nào (<code>QT01, QT02, QT05, QT06, QT09</code>), hệ thống hủy giao dịch và trả về mã lỗi nghiệp vụ cụ thể (VD: <code>ERR_MAX_LOAN_EXCEEDED</code>, <code>ERR_UNPAID_FINES</code>).</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uc-box">
+                <div class="uc-header">
+                    <span>Use Case UC-02: Trả Sách & Xử lý Tình trạng Bản sao (Return Books)</span>
+                    <span class="badge badge-id">FR-04.2</span>
+                </div>
+                <div class="uc-body">
+                    <div class="uc-grid">
+                        <div class="uc-label">Tác nhân chính:</div>
+                        <div>Thủ thư (<code>Librarian</code>).</div>
+                        <div class="uc-label">Luồng chính (Main Flow):</div>
+                        <div>
+                            <ol>
+                                <li>Thủ thư quét mã bản sao sách (<code>CopyCode</code>) được trả.</li>
+                                <li>Hệ thống tìm phiếu mượn đang mở tương ứng, kiểm tra mục mượn chưa từng được trả trước đó (<strong>QT11</strong>).</li>
+                                <li>Thủ thư xác nhận tình trạng vật lý của cuốn sách: <em>Bình thường (Normal)</em>, <em>Hư hỏng (Damaged)</em> hoặc <em>Mất (Lost)</em>.</li>
+                                <li>Hệ thống kiểm tra quá hạn (<code>ReturnDate &gt; DueDate</code>). Nếu quá hạn, tự động tính tiền phạt trễ hạn (<strong>QT04</strong>). Nếu hư hỏng/mất, tính thêm phạt theo hệ số giá sách (<strong>QT07</strong>) và sinh bản ghi <code>Fine</code> ở trạng thái <code>Unpaid</code>.</li>
+                                <li>Cập nhật trạng thái <code>BookCopy</code>: Nếu sách bình thường và đầu sách có người đang đặt trước (<code>Reservation</code>), chuyển trạng thái thành <code>Reserved</code> và gán cho người đầu hàng chờ trong 48 giờ (<strong>QT08</strong>); nếu không có đặt trước, chuyển về <code>Available</code>. Nếu hỏng/mất, cập nhật thành <code>Damaged</code>/<code>Lost</code>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uc-box">
+                <div class="uc-header">
+                    <span>Use Case UC-03: Gia hạn Thời gian Mượn (Renew Loan)</span>
+                    <span class="badge badge-id">FR-04.3</span>
+                </div>
+                <div class="uc-body">
+                    <div class="uc-grid">
+                        <div class="uc-label">Tác nhân chính:</div>
+                        <div>Bạn đọc (<code>Reader</code>) hoặc Thủ thư (<code>Librarian</code>).</div>
+                        <div class="uc-label">Luồng xử lý:</div>
+                        <div>
+                            Hệ thống kiểm tra 4 điều kiện theo <strong>QT03</strong> và <strong>QT02/QT05</strong>: (1) Sách chưa quá hạn trả; (2) Số lần đã gia hạn &lt; 2 lần; (3) Đầu sách không có yêu cầu đặt trước nào đang chờ; (4) Thẻ bạn đọc còn hiệu lực và không nợ phạt. Nếu thỏa mãn, cộng thêm thời hạn mượn chuẩn (14 ngày) và tăng bộ đếm <code>RenewalCount</code>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FR-05 & FR-06 & FR-07 -->
+            <h3 id="sec-4-5">4.5 Phân hệ Đặt trước, Phạt & Báo cáo (FR-05, FR-06, FR-07)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã YC</th>
+                            <th style="width: 22%;">Tên chức năng</th>
+                            <th>Mô tả chi tiết & Quy tắc áp dụng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-id">FR-05.1</span></td>
+                            <td>Đặt trước sách (Reservation)</td>
+                            <td>Bạn đọc đặt trước một đầu sách khi tất cả bản sao đều đang bận. Hệ thống ghi nhận vào hàng đợi FIFO (<strong>QT08</strong>). Bạn đọc có thể hủy đặt trước khi chưa nhận sách.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-05.2</span></td>
+                            <td>Điều phối giữ sách 48 giờ</td>
+                            <td>Khi sách được trả và gán cho người đầu hàng chờ, thiết lập mốc <code>HoldExpiresAt = Now + 48h</code>. Nếu quá hạn mà bạn đọc không đến mượn, hệ thống tự động hủy lượt và chuyển sang người kế tiếp trong hàng chờ (<strong>QT08</strong>).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-06.1</span></td>
+                            <td>Quản lý & Thu tiền phạt</td>
+                            <td>Liệt kê danh sách các khoản phạt (Trễ hạn, Hỏng, Mất) của từng bạn đọc. Thủ thư xác nhận thu tiền tại quầy, cập nhật trạng thái khoản phạt từ <code>Unpaid</code> sang <code>Paid</code> kèm thời gian và người thu.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">FR-07.1</span></td>
+                            <td>Báo cáo & Thống kê</td>
+                            <td>Cung cấp các chỉ số tổng hợp theo khoảng thời gian: (1) Tổng số sách đang được mượn; (2) Danh sách sách đang quá hạn kèm thông tin liên hệ bạn đọc; (3) Top đầu sách được mượn nhiều nhất; (4) Top bạn đọc tích cực; (5) Tổng doanh thu tiền phạt đã thu và còn nợ.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 5: EXTENSIONS -->
+        <section id="sec-5">
+            <h2>5. Đặc tả Các Chức năng Mở rộng (Đề xuất lựa chọn)</h2>
+            <p>Theo định hướng đề tài, nhóm cần chọn <strong>2–3 chức năng mở rộng</strong> dưới đây và phân công mỗi thành viên chịu trách nhiệm chính một chức năng:</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã MR</th>
+                            <th style="width: 22%;">Chức năng mở rộng</th>
+                            <th>Đặc tả kỹ thuật & Cơ chế hoạt động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-ext">EXT-01</span></td>
+                            <td><strong>Thẻ QR Động chống giả mạo</strong></td>
+                            <td>Sử dụng thuật toán ký số HMAC-SHA256 kết hợp cửa sổ thời gian (Time-step 30–60s) và bộ nhớ đệm chống dùng lại token (One-time nonce). Giao diện bạn đọc tự động đếm ngược và làm mới mã QR; ảnh chụp màn hình cũ bị từ chối ngay lập tức.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-ext">EXT-02</span></td>
+                            <td><strong>Trợ lý AI Gợi ý sách (RAG/Fallback)</strong></td>
+                            <td>Bạn đọc nhập câu hỏi ngôn ngữ tự nhiên (VD: <em>"Tìm sách lập trình hướng đối tượng dễ hiểu"</em>). Hệ thống truy xuất danh mục sách có thật từ CSDL làm ngữ cảnh (Context Grounding) gửi tới LLM API để tư vấn kèm trạng thái <code>Available</code>/<code>Borrowed</code>. Tích hợp cơ chế <strong>Fallback</strong> tìm kiếm theo từ khóa/thể loại nếu API AI gián đoạn.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-ext">EXT-03</span></td>
+                            <td><strong>Dự báo nhu cầu & Cảnh báo trễ hạn</strong></td>
+                            <td>
+                                <strong>(a) Dự báo nhập sách:</strong> Dùng phương pháp trung bình trượt (Moving Average) hoặc hồi quy tuyến tính đơn giản trên dữ liệu mượn 6–12 tháng theo thể loại để đề xuất số lượng cần bổ sung.<br>
+                                <strong>(b) Chấm điểm rủi ro trễ hạn:</strong> Tính tỷ lệ trả trễ trong quá khứ của bạn đọc để gắn nhãn cảnh báo sớm cho thủ thư.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-ext">EXT-04</span></td>
+                            <td><strong>Dịch vụ Thông báo Tự động</strong></td>
+                            <td>Tác vụ chạy nền định kỳ hằng ngày (Background Worker / Cron Job) tự động gửi thông báo trong hệ thống hoặc Email khi: (1) Sách sắp đến hạn trả (trước 2 ngày); (2) Sách đã quá hạn; (3) Sách đặt trước đã sẵn sàng nhận; (4) Thẻ thư viện sắp hết hạn (trước 7 ngày).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 6: DOMAIN DATA MODEL -->
+        <section id="sec-6">
+            <h2>6. Mô hình Thực thể Miền (Domain Entity Model)</h2>
+            <p>Hệ thống tuân thủ quy ước đặt tên hoàn toàn bằng tiếng Anh. Dưới đây là cấu trúc thuộc tính và hành vi cốt lõi của các thực thể trong tầng <code>Domain</code>:</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Thực thể (Entity)</th>
+                            <th style="width: 45%;">Thuộc tính chính (Properties)</th>
+                            <th>Hành vi nghiệp vụ (Domain Methods)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>User</code></td>
+                            <td><code>Id</code>, <code>Username</code>, <code>PasswordHash</code>, <code>Email</code>, <code>Role</code> (Admin/Librarian/Reader), <code>IsActive</code></td>
+                            <td><code>VerifyPassword()</code>, <code>ChangePassword()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Reader</code></td>
+                            <td><code>Id</code>, <code>UserId</code>, <code>StudentOrStaffCode</code>, <code>FullName</code>, <code>ClassName</code>, <code>Phone</code></td>
+                            <td><code>CanBorrow(activeLoansCount, unpaidFines)</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>LibraryCard</code></td>
+                            <td><code>Id</code>, <code>ReaderId</code>, <code>CardNumber</code>, <code>IssuedDate</code>, <code>ExpiryDate</code>, <code>Status</code></td>
+                            <td><code>IsExpired()</code>, <code>RenewCard()</code>, <code>Lock()</code>, <code>GenerateDynamicQrToken()</code>, <code>ValidateQrToken()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Book</code></td>
+                            <td><code>Id</code>, <code>ISBN</code>, <code>Title</code>, <code>AuthorId</code>, <code>CategoryId</code>, <code>Publisher</code>, <code>PublishYear</code>, <code>Price</code>, <code>CoverUrl</code></td>
+                            <td><code>CanBeDeleted(copies)</code>, <code>GetAvailableCopyCount()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>BookCopy</code></td>
+                            <td><code>Id</code>, <code>BookId</code>, <code>CopyCode</code>, <code>Status</code> (Available, Borrowed, Reserved, Lost, Damaged)</td>
+                            <td><code>MarkAsBorrowed()</code>, <code>MarkAsReturned(hasReservation)</code>, <code>MarkAsDamagedOrLost()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Loan</code> & <code>LoanItem</code></td>
+                            <td><code>Loan</code>: <code>Id</code>, <code>ReaderId</code>, <code>LibrarianId</code>, <code>BorrowDate</code><br><code>LoanItem</code>: <code>Id</code>, <code>LoanId</code>, <code>BookCopyId</code>, <code>DueDate</code>, <code>ReturnDate</code>, <code>RenewalCount</code>, <code>Status</code></td>
+                            <td><code>Renew(hasReservation)</code>, <code>Return(condition)</code>, <code>CalculateOverdueDays()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Reservation</code></td>
+                            <td><code>Id</code>, <code>BookId</code>, <code>ReaderId</code>, <code>CreatedAt</code>, <code>HoldExpiresAt</code>, <code>Status</code> (Pending, ReadyForPickup, Fulfilled, Expired, Cancelled)</td>
+                            <td><code>AssignCopy(copyId)</code>, <code>IsHoldExpired()</code>, <code>Cancel()</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>Fine</code></td>
+                            <td><code>Id</code>, <code>ReaderId</code>, <code>LoanItemId</code>, <code>Reason</code> (Overdue/Damaged/Lost), <code>Amount</code>, <code>Status</code> (Unpaid/Paid), <code>PaidAt</code></td>
+                            <td><code>CalculateOverdueFine()</code>, <code>CalculateDamageOrLossFine()</code>, <code>MarkAsPaid()</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 7: NON-FUNCTIONAL & ARCHITECTURE -->
+        <section id="sec-7">
+            <h2>7. Kiến trúc Hệ thống & Yêu cầu Phi chức năng</h2>
+
+            <h3>7.1 Kiến trúc Phân tầng (Clean / Layered Architecture)</h3>
+            <p>Hệ thống tổ chức theo 4 tầng độc lập chiều phụ thuộc hướng vào trung tâm (<code>Domain</code>):</p>
+            <div class="arch-stack">
+                <div class="arch-layer">
+                    <div><strong>1. API Layer (Presentation)</strong> — RESTful Controllers, JWT Middleware, Swagger/OpenAPI UI, DTO Validation</div>
+                    <span class="badge badge-status">Ngoài cùng</span>
+                </div>
+                <div class="arch-layer">
+                    <div><strong>2. Application Layer</strong> — Use Case Handlers, Application Services, Interfaces (Repositories, AI/Email Providers)</div>
+                    <span class="badge badge-status">Điều phối</span>
+                </div>
+                <div class="arch-layer">
+                    <div><strong>3. Infrastructure Layer</strong> — ORM (EF Core / Prisma / Hibernate), PostgreSQL / SQL Server, BCrypt, HMAC Generator</div>
+                    <span class="badge badge-status">Kỹ thuật</span>
+                </div>
+                <div class="arch-layer domain">
+                    <div><strong>4. Domain Layer (Core)</strong> — Entities, Value Objects, Domain Events, Business Rules (<code>QT01–QT11</code>). <em>Không phụ thuộc bất kỳ thư viện/framework bên ngoài nào.</em></div>
+                    <span class="badge badge-id">Trung tâm</span>
+                </div>
+            </div>
+
+            <h3>7.2 Bảng Yêu cầu Phi chức năng (Non-Functional Requirements)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Mã NFR</th>
+                            <th style="width: 22%;">Danh mục</th>
+                            <th>Tiêu chuẩn kỹ thuật bắt buộc</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-id">NFR-01</span></td>
+                            <td>Bảo mật (Security)</td>
+                            <td>Mật khẩu băm bằng BCrypt; Xác thực Stateless qua JWT + Refresh Token; Phân quyền theo Role ở từng Endpoint; Chống truy cập chéo dữ liệu (IDOR) của bạn đọc; Token QR ký số HMAC.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">NFR-02</span></td>
+                            <td>Triển khai (DevOps)</td>
+                            <td>Đóng gói toàn bộ ứng dụng và cơ sở dữ liệu bằng <strong>Docker & Docker Compose</strong>. Hệ thống phải khởi chạy hoàn chỉnh chỉ với câu lệnh <code>docker compose up</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">NFR-03</span></td>
+                            <td>Tài liệu API</td>
+                            <td>Tích hợp tự động <strong>Swagger / OpenAPI</strong> mô tả đầy đủ request schema, response codes và hỗ trợ nhập Bearer Token kiểm thử trực tiếp.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">NFR-04</span></td>
+                            <td>Tính toàn vẹn giao dịch</td>
+                            <td>Các thao tác mượn sách, trả sách và chuyển trạng thái đặt trước phải được bọc trong <strong>Database Transaction (ACID)</strong> để tránh xung đột đồng thời (Race Condition) khi 2 thủ thư cùng quét 1 cuốn sách.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-id">NFR-05</span></td>
+                            <td>Tự động hóa CI/CD</td>
+                            <td>Thiết lập <strong>GitHub Actions</strong> tự động build mã nguồn và chạy toàn bộ bộ kiểm thử (Unit Test + Integration Test) mỗi khi có sự kiện <code>push</code> hoặc <code>pull_request</code>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 8: ACCEPTANCE CRITERIA & TESTING -->
+        <section id="sec-8">
+            <h2>8. Tiêu chí Nghiệm thu & Chiến lược Kiểm thử</h2>
+            <ul>
+                <li><strong>Kiểm thử đơn vị (Unit Testing):</strong> Bắt buộc bao phủ 100% các quy tắc nghiệp vụ trọng yếu tại tầng Domain (<code>QT01</code> – <code>QT11</code>), bao gồm cả các trường hợp biên (mượn cuốn thứ 5 vs thứ 6, trả đúng hạn vs trễ 1 ngày, phạt vượt giá bìa, QR hết hạn ở giây thứ 61).</li>
+                <li><strong>Kiểm thử tích hợp (Integration Testing):</strong> Kiểm thử luồng API End-to-End cho các nghiệp vụ chính: Đăng nhập &rarr; Quét QR &rarr; Lập phiếu mượn &rarr; Gia hạn &rarr; Trả sách &amp; Tính phạt &rarr; Thanh toán phạt.</li>
+                <li><strong>Tiêu chí bàn giao sản phẩm:</strong> Mã nguồn trên GitHub sạch, đặt tên hoàn toàn bằng tiếng Anh, có lịch sử commit phân bổ đều cho các thành viên theo nhánh tính năng và huy hiệu (Badge) CI trạng thái xanh trên file <code>README.md</code>.</li>
+            </ul>
+        </section>
+
+    </main>
+
+</body>
+</html>
