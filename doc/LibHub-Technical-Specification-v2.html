@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Specification (Tech Spec) - LibHub</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-light: #eff6ff;
+            --teal: #0d9488;
+            --amber: #d97706;
+            --rose: #e11d48;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --code-bg: #1e293b;
+            --code-text: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 300px;
+            background-color: #090d16;
+            color: #f8fafc;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 24px 18px;
+            border-right: 1px solid #1e293b;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .nav-link {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.84rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.15s;
+            margin-bottom: 3px;
+        }
+
+        .nav-link:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        .nav-num {
+            display: inline-block;
+            width: 24px;
+            color: #60a5fa;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            padding: 36px 52px;
+            max-width: 1280px;
+        }
+
+        /* Header Banner */
+        .doc-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 36px 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            background-color: rgba(96, 165, 250, 0.2);
+            color: #93c5fd;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .doc-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .doc-desc {
+            color: #cbd5e1;
+            font-size: 0.98rem;
+            margin-bottom: 24px;
+            max-width: 850px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            background-color: rgba(255, 255, 255, 0.06);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meta-item span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Section Cards */
+        section {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent-light);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sec-tag {
+            background-color: var(--accent);
+            color: white;
+            font-size: 0.8rem;
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+
+        h3 {
+            font-size: 1.12rem;
+            color: #0f172a;
+            margin: 24px 0 12px 0;
+        }
+
+        h4 {
+            font-size: 0.98rem;
+            color: var(--accent);
+            margin: 16px 0 8px 0;
+        }
+
+        p {
+            margin-bottom: 12px;
+        }
+
+        ul, ol {
+            margin-left: 22px;
+            margin-bottom: 14px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Inline Code & Pre Blocks */
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.84em;
+            color: #be185d;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 18px 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.83rem;
+            line-height: 1.55;
+            margin: 16px 0;
+            border: 1px solid #334155;
+        }
+
+        /* HTTP Method Badges */
+        .method {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: monospace;
+            min-width: 58px;
+            text-align: center;
+        }
+        .get { background-color: #dbeafe; color: #1d4ed8; }
+        .post { background-color: #dcfce7; color: #15803d; }
+        .put { background-color: #fef3c7; color: #b45309; }
+        .patch { background-color: #f3e8ff; color: #7e22ce; }
+        .delete { background-color: #fee2e2; color: #b91c1c; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        .b-pk { background-color: #fef3c7; color: #92400e; }
+        .b-fk { background-color: #e0e7ff; color: #1e40af; }
+        .b-uq { background-color: #ccfbf1; color: #115e59; }
+        .b-idx { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        /* Callouts & Decision Boxes */
+        .callout {
+            background-color: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 15px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        .decision-box {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin: 16px 0;
+        }
+
+        .decision-title {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Architecture Visual Diagrams */
+        .diagram-container {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 18px 0;
+            overflow-x: auto;
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1.3fr auto 1fr;
+            gap: 14px;
+            align-items: center;
+            min-width: 780px;
+        }
+
+        .arch-box {
+            background: white;
+            border: 1.5px solid #94a3b8;
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .arch-box.highlight {
+            border-color: var(--accent);
+            background-color: #eff6ff;
+        }
+
+        .arch-box h5 {
+            font-size: 0.88rem;
+            color: #0f172a;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+        }
+
+        .arch-box ul {
+            font-size: 0.78rem;
+            margin-left: 16px;
+            margin-bottom: 0;
+            color: #334155;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.8rem;
+        }
+
+        /* Pipeline flow */
+        .pipeline-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .pipe-step {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .pipe-step.core {
+            background: #eff6ff;
+            border-color: var(--accent);
+            color: #1e40af;
+        }
+
+        @media print {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 16px; }
+            section { break-inside: avoid; box-shadow: none; }
+        }
+
+        @media (max-width: 960px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">⚙️ LibHub Tech Spec</div>
+        <div class="sidebar-subtitle">Architecture & System Design (v1.0)<br>.NET 10 • React TS • PostgreSQL</div>
+
+        <a href="#s1" class="nav-link"><span class="nav-num">01</span> Tổng quan Kiến trúc Hệ thống</a>
+        <a href="#s2" class="nav-link"><span class="nav-num">02</span> Phân tích Stack Công nghệ</a>
+        <a href="#s3" class="nav-link"><span class="nav-num">03</span> Clean Architecture & Request Flow</a>
+        <a href="#s4" class="nav-link"><span class="nav-num">04</span> Cấu trúc Thư mục Backend</a>
+        <a href="#s5" class="nav-link"><span class="nav-num">05</span> Cấu trúc Thư mục Frontend</a>
+        <a href="#s6" class="nav-link"><span class="nav-num">06</span> Thiết kế Database & ERD</a>
+        <a href="#s7" class="nav-link"><span class="nav-num">07</span> Thiết kế RESTful API</a>
+        <a href="#s8" class="nav-link"><span class="nav-num">08</span> Auth, Authorization & Security</a>
+        <a href="#s9" class="nav-link"><span class="nav-num">09</span> Luồng Nghiệp vụ & Concurrency</a>
+        <a href="#s10" class="nav-link"><span class="nav-num">10</span> Error, Logging, Validation, Cache</a>
+        <a href="#s11" class="nav-link"><span class="nav-num">11</span> Chiến lược Testing & QA</a>
+        <a href="#s12" class="nav-link"><span class="nav-num">12</span> Docker, CI/CD & Deployment</a>
+        <a href="#s13" class="nav-link"><span class="nav-num">13</span> Lộ trình Triển khai (Roadmap)</a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="doc-header">
+            <div class="doc-badge">TECHNICAL SPECIFICATION DOCUMENT • ARCHITECTURE BASELINE</div>
+            <h1 class="doc-title">Đặc tả Kỹ thuật Hệ thống Quản lý Thư viện – LibHub</h1>
+            <p class="doc-desc">Thiết kế kiến trúc toàn diện (Full-stack System Architecture) chuyển hóa các quy tắc nghiệp vụ cốt lõi (QT01–QT11) thành giải pháp kỹ thuật thực tiễn, dễ bảo trì, an toàn giao dịch đồng thời và sẵn sàng triển khai.</p>
+            <div class="meta-grid">
+                <div class="meta-item"><span>Backend Runtime</span><strong>.NET 10 / C# (Web API)</strong></div>
+                <div class="meta-item"><span>Frontend Stack</span><strong>React 19 + TS + Vite</strong></div>
+                <div class="meta-item"><span>Database & ORM</span><strong>PostgreSQL 18 + EF Core 10</strong></div>
+                <div class="meta-item"><span>Architecture</span><strong>Clean Architecture + CQRS</strong></div>
+                <div class="meta-item"><span>Soạn thảo bởi</span><strong>Senior Full-stack Architect</strong></div>
+                <div class="meta-item"><span>Trạng thái</span><strong>Sẵn sàng Review & Chốt Design</strong></div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: SYSTEM ARCHITECTURE OVERVIEW -->
+        <section id="s1">
+            <h2><span class="sec-tag">01</span> Tổng quan Kiến trúc Hệ thống & Sơ đồ Tổng thể</h2>
+            <p>Hệ thống <strong>LibHub</strong> được thiết kế theo mô hình <strong>Client–Server tách biệt (Decoupled SPA + RESTful API)</strong>, đóng gói dưới dạng các container độc lập nhưng giao tiếp nội bộ qua mạng Docker Bridge. Kiến trúc tránh phân tán thành Microservices (gây over-engineering với quy mô thư viện trường đại học) mà tập trung vào <strong>Modular Monolith theo chuẩn Clean Architecture</strong>.</p>
+
+            <div class="diagram-container">
+                <div class="arch-grid">
+                    <!-- Client Side -->
+                    <div class="arch-box">
+                        <h5>🖥️ Client Tier (Browser / Mobile Web)</h5>
+                        <ul>
+                            <li><strong>React + TypeScript (SPA)</strong></li>
+                            <li>Tailwind CSS v4 + shadcn/ui</li>
+                            <li>TanStack Query v5 (Server Cache)</li>
+                            <li>Zustand (Auth & UI State)</li>
+                            <li>Axios Interceptors (Auto Refresh JWT)</li>
+                            <li>HTML5 QR Scanner (Quầy thủ thư)</li>
+                        </ul>
+                    </div>
+
+                    <div class="arch-arrow">HTTPS / JSON<br>Bearer JWT<br>&harr;</div>
+
+                    <!-- Application Server -->
+                    <div class="arch-box highlight">
+                        <h5>⚙️ Application Tier (.NET 10 Web API)</h5>
+                        <ul>
+                            <li><strong>Presentation:</strong> Controllers, Rate Limiter, Global Exception (RFC 7807)</li>
+                            <li><strong>Application:</strong> MediatR CQRS, FluentValidation Pipeline</li>
+                            <li><strong>Domain:</strong> Rich Entities, Business Rules (<code>QT01–QT11</code>)</li>
+                            <li><strong>Infrastructure:</strong> EF Core 10, Identity, Background Workers (Cron)</li>
+                        </ul>
+                    </div>
+
+                    <div class="arch-arrow">TCP / TLS<br>Npgsql / SQL<br>&harr;</div>
+
+                    <!-- Data & External Tier -->
+                    <div class="arch-box">
+                        <h5>🗄️ Data & External Tier</h5>
+                        <ul>
+                            <li><strong>PostgreSQL 18:</strong> Dữ liệu quan hệ, ACID Transactions, Row-level Locking</li>
+                            <li><strong>IMemoryCache:</strong> Cache-aside danh mục sách & QR Nonce chống replay</li>
+                            <li><strong>External (Optional):</strong> SMTP Email / LLM API (có Fallback nội bộ)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="decision-box">
+                <div class="decision-title">⚖️ Quyết định Kiến trúc (Architecture Decision Record - ADR-01): Tại sao chọn IMemoryCache thay vì Redis?</div>
+                <p style="margin-bottom: 6px;">Với quy mô một trường đại học (khoảng 5.000 – 20.000 bạn đọc, triển khai trên 1 VPS/Server duy nhất qua Docker Compose), việc bổ sung Redis tạo thêm một container cần quản lý bộ nhớ và đồng bộ mạng.</p>
+                <ul style="margin-bottom: 0;">
+                    <li><strong>Phương án đề xuất:</strong> Sử dụng <code>IMemoryCache</code> tích hợp sẵn của .NET 10 thông qua interface <code>ICacheService</code>. Đủ nhanh (in-process), không tốn RAM phụ trợ, đáp ứng tốt việc cache danh mục thể loại/tác giả và lưu blacklist/nonce của mã QR động trong 60 giây.</li>
+                    <li><strong>Khả năng mở rộng:</strong> Nhờ bọc qua <code>ICacheService</code>, nếu sau này hệ thống chạy nhiều instance (Scale-out), chỉ cần thay implementation sang <code>DistributedCache</code> (Redis) mà không sửa tầng Application.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TECH STACK ANALYSIS -->
+        <section id="s2">
+            <h2><span class="sec-tag">02</span> Phân tích & Giải thích Vai trò Công nghệ Lựa chọn</h2>
+
+            <h3>2.1 Backend Technology Stack (.NET 10 Ecosystem)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Công nghệ</th>
+                            <th style="width: 22%;">Vai trò kiến trúc</th>
+                            <th>Lý do lựa chọn & Giá trị thực tiễn trong LibHub</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>.NET 10 & C#</strong></td>
+                            <td>Core Runtime & Ngôn ngữ</td>
+                            <td>Hiệu năng cao, hỗ trợ mạnh mẽ lập trình hướng đối tượng (encapsulation, private setters, record types) để đóng gói chặt 11 quy tắc nghiệp vụ vào Domain Entities.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ASP.NET Core Web API (Controllers)</strong></td>
+                            <td>Presentation Layer</td>
+                            <td>Controller-based API giúp nhóm chức năng rõ ràng theo tài nguyên (<code>BooksController</code>, <code>LoansController</code>), hỗ trợ tốt Attribute Routing, Filters và Swagger.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL & EF Core (Fluent API)</strong></td>
+                            <td>Persistence & ORM</td>
+                            <td>PostgreSQL mạnh về toàn vẹn dữ liệu, hỗ trợ <code>xmin</code> / <code>FOR UPDATE</code> để chống tranh chấp mượn trùng sách. Fluent API giữ cho Domain Entity sạch sẽ, không bị nhiễm Data Annotations của DB.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MediatR (CQRS)</strong></td>
+                            <td>Application Orchestration</td>
+                            <td>Tách biệt luồng Đọc (<code>Query</code> - tối ưu <code>AsNoTracking()</code>, phân trang) và luồng Ghi (<code>Command</code> - bọc Transaction, kiểm tra Domain Rules). Tránh phình to các Service truyền thống.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FluentValidation</strong></td>
+                            <td>Input Validation</td>
+                            <td>Tích hợp vào <code>IPipelineBehavior</code> của MediatR, tự động chặn dữ liệu sai định dạng (ISBN, Email, số lượng &le; 0) trước khi chạm vào Handler.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ASP.NET Core Identity + JWT</strong></td>
+                            <td>AuthN & AuthZ</td>
+                            <td>Quản lý người dùng, băm mật khẩu chuẩn an toàn, kết hợp JWT Access Token ngắn hạn (15 phút) và Refresh Token Rotation lưu DB để thu hồi phiên khi khóa thẻ/tài khoản.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Serilog + ProblemDetails</strong></td>
+                            <td>Observability & Error</td>
+                            <td>Ghi log có cấu trúc (Structured JSON/Console) kèm <code>CorrelationId</code> giúp truy vết lỗi mượn/trả nhanh chóng; chuẩn hóa lỗi HTTP theo RFC 7807.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>2.2 Frontend Technology Stack (React + TypeScript Ecosystem)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Công nghệ</th>
+                            <th style="width: 22%;">Vai trò kiến trúc</th>
+                            <th>Lý do lựa chọn & Giá trị thực tiễn trong LibHub</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>React + TypeScript + Vite</strong></td>
+                            <td>Core UI & Build Tool</td>
+                            <td>Type-safety đồng bộ cấu trúc dữ liệu từ API đến giao diện, giảm lỗi runtime; Vite đảm bảo tốc độ build và HMR tức thì.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TanStack Query v5</strong></td>
+                            <td>Server State Management</td>
+                            <td>Quản lý caching, tự động refetch danh sách sách/phiếu mượn sau khi thực hiện mutation (mượn/trả/gia hạn), loại bỏ boilerplate <code>useEffect</code> thủ công.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Zustand</strong></td>
+                            <td>Client Global State</td>
+                            <td>Nhẹ, không rườm rà như Redux; chỉ dùng lưu trạng thái phiên đăng nhập hiện tại (User profile, Permissions, AccessToken in-memory) và trạng thái UI (Sidebar).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>React Hook Form + Zod 4</strong></td>
+                            <td>Form & Schema Validation</td>
+                            <td>Xử lý form nhập sách, lập phiếu mượn hiệu năng cao; Zod 4 đồng thời validate dữ liệu form và kiểm chứng cấu trúc DTO trả về từ API trước khi map sang UI Model.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tailwind CSS v4 + shadcn/ui</strong></td>
+                            <td>Styling & Component Kit</td>
+                            <td>Xây dựng nhanh giao diện quản trị (Data Table, Modal quét QR, Badge trạng thái sách) nhất quán, hỗ trợ Responsive mượt mà trên cả máy tính quầy thủ thư và điện thoại sinh viên.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CLEAN ARCHITECTURE & REQUEST FLOW -->
+        <section id="s3">
+            <h2><span class="sec-tag">03</span> Sơ đồ Clean Architecture & Luồng xử lý Request</h2>
+
+            <h3>3.1 Quy tắc phụ thuộc (Dependency Rule)</h3>
+            <p>Mọi phụ thuộc mã nguồn chỉ được phép hướng từ ngoài vào trong. Tầng <strong>Domain</strong> đứng độc lập ở trung tâm, không tham chiếu bất kỳ NuGet package nào liên quan đến EF Core, ASP.NET hay JSON.</p>
+
+            <div class="pipeline-row">
+                <div class="pipe-step">Presentation (API)</div>
+                <span>&rarr;</span>
+                <div class="pipe-step">Application (CQRS)</div>
+                <span>&rarr;</span>
+                <div class="pipe-step core">Domain (Entities & Rules)</div>
+                <span>&larr;</span>
+                <div class="pipe-step">Infrastructure (EF Core / Identity)</div>
+            </div>
+
+            <h3>3.2 Luồng xử lý End-to-End (Từ Frontend tới PostgreSQL và ngược lại)</h3>
+            <pre>
+[Frontend UI / Page]
+   │ 1. User nhấn "Xác nhận Mượn sách" -> Gọi Custom Hook (useCreateLoanMutation)
+   ▼
+[Frontend API Service + Axios Interceptor]
+   │ 2. Đính kèm Header `Authorization: Bearer &lt;JWT&gt;`, gửi POST /api/v1/loans
+   ▼
+[ASP.NET Core Pipeline: RateLimiter &rarr; GlobalExceptionMiddleware &rarr; AuthN/AuthZ]
+   │ 3. Xác thực chữ ký JWT, kiểm tra Policy/Permission `loans.create`
+   ▼
+[LoansController]
+   │ 4. Nhận CreateLoanRequest DTO, map sang `CreateLoanCommand`, gọi `ISender.Send()`
+   ▼
+[MediatR Pipeline: LoggingBehavior &rarr; ValidationBehavior (FluentValidation)]
+   │ 5. Kiểm tra định dạng đầu vào (CardNumber không rỗng, danh sách CopyCodes 1..5 phần tử)
+   ▼
+[CreateLoanCommandHandler (Application Layer)]
+   │ 6. Mở Database Transaction (`IUnitOfWork.BeginTransactionAsync()`)
+   │ 7. Tải Reader + LibraryCard + ActiveLoans + UnpaidFines + Danh sách BookCopy (kèm Lock)
+   │ 8. Gọi Domain Methods:
+   │    - `libraryCard.ValidateQrToken(qrToken, currentTime)` [QT02, QT09]
+   │    - `reader.EnsureCanBorrow(requestedCount)` [QT01, QT05]
+   │    - `Loan.Create(reader, librarianId, bookCopies, loanDays)` [QT03, QT06]
+   │ 9. Lưu thay đổi qua `DbContext.SaveChangesAsync()` & Commit Transaction
+   ▼
+[Response Mapping & Frontend Transformation]
+   │ 10. Trả về HTTP 201 Created (`LoanDetailDto`)
+   │ 11. Frontend: Axios nhận JSON &rarr; Zod Schema parse &rarr; Mapper chuyển sang `LoanModel`
+   │ 12. TanStack Query invalidate cache `['loans']`, `['books']` &rarr; UI cập nhật tự động
+            </pre>
+        </section>
+
+        <!-- SECTION 4: BACKEND FOLDER STRUCTURE -->
+        <section id="s4">
+            <h2><span class="sec-tag">04</span> Cấu trúc Thư mục Backend Chi tiết (.NET 10 Solution)</h2>
+            <p>Solution được tổ chức theo 4 Project tương ứng với 4 tầng kiến trúc, kèm theo 2 Project kiểm thử tách biệt:</p>
+
+            <pre>
+LibHub.sln
+├── src/
+│   ├── LibHub.Domain/                      # Tầng 1: Trung tâm nghiệp vụ (Zero external dependencies)
+│   │   ├── Common/                         # BaseEntity, AuditableEntity, IDomainEvent, DomainException
+│   │   ├── Enums/                          # BookCopyStatus, CardStatus, LoanItemStatus, FineReason, FineStatus
+│   │   ├── ValueObjects/                   # Isbn, Money, QrPayload
+│   │   ├── Entities/                       # UserProfile, Reader, LibraryCard, Book, BookCopy, Author, Category,
+│   │   │                                   # Loan, LoanItem, Reservation, Fine, Notification, SystemSetting
+│   │   ├── Services/                       # FineCalculationDomainService (logic tính phạt phức tạp)
+│   │   └── Interfaces/                     # IUnitOfWork, IQrTokenSigner, IDateTimeProvider
+│   │
+│   ├── LibHub.Application/                 # Tầng 2: Điều phối Use Cases (CQRS + MediatR)
+│   │   ├── Common/
+│   │   │   ├── Behaviors/                  # ValidationBehavior.cs, LoggingBehavior.cs
+│   │   │   ├── Interfaces/                 # IApplicationDbContext, ICurrentUserService, ICacheService, IEmailService
+│   │   │   └── Models/                     # PaginatedList&lt;T&gt;, PaginationParams, Result&lt;T&gt;
+│   │   ├── Features/                       # Tổ chức theo Vertical Slice / Feature Modules
+│   │   │   ├── Auth/                       # Commands (Login, RefreshToken, ChangePassword), DTOs
+│   │   │   ├── Books/                      # Commands (CreateBook, AddBookCopy, DeleteBook), Queries (SearchBooks)
+│   │   │   ├── Readers/                    # Commands (CreateReader, RenewCard, LockCard), Queries (GetDynamicQr)
+│   │   │   ├── Loans/                      # Commands (BorrowBooks, ReturnBookCopy, RenewLoanItem), Queries
+│   │   │   ├── Reservations/               # Commands (CreateReservation, CancelReservation), Queries
+│   │   │   ├── Fines/                      # Commands (PayFine), Queries (GetReaderFines)
+│   │   │   ├── Reports/                    # Queries (GetDashboardStats, GetOverdueBooks, GetTopBooks)
+│   │   │   └── Extensions/                 # AiBookAdvisor (RAG + Fallback), DemandForecasting
+│   │   └── DependencyInjection.cs
+│   │
+│   ├── LibHub.Infrastructure/              # Tầng 3: Triển khai kỹ thuật & Persistence
+│   │   ├── Persistence/
+│   │   │   ├── ApplicationDbContext.cs     # Kế thừa IdentityDbContext&lt;ApplicationUser, IdentityRole&lt;Guid&gt;, Guid&gt;
+│   │   │   ├── Configurations/             # EF Core Fluent API (BookConfiguration, LoanConfiguration...)
+│   │   │   ├── Migrations/                 # EF Core Migrations
+│   │   │   └── DataSeeder.cs               # Seed Roles, Permissions, Admin mặc định, SystemSettings
+│   │   ├── Identity/                       # ApplicationUser, JwtTokenGenerator, PermissionAuthorizationHandler
+│   │   ├── Security/                       # HmacQrTokenSigner.cs (Ký & xác thực QR 60s + Nonce cache)
+│   │   ├── BackgroundJobs/                 # ReservationExpirationWorker.cs (48h), OverdueReminderWorker.cs
+│   │   ├── ExternalServices/               # SmtpEmailService.cs, LlmBookAdvisorService.cs
+│   │   └── DependencyInjection.cs
+│   │
+│   └── LibHub.API/                         # Tầng 4: Entry Point & HTTP Interface
+│       ├── Controllers/                    # AuthController, BooksController, ReadersController, LoansController,
+│       │                                   # ReservationsController, FinesController, ReportsController, SettingsController
+│       ├── Middleware/                     # GlobalExceptionMiddleware.cs (RFC 7807 ProblemDetails)
+│       ├── Extensions/                     # SwaggerExtensions, RateLimitingExtensions, CorsExtensions
+│       ├── appsettings.json
+│       └── Program.cs
+│
+└── tests/
+    ├── LibHub.Domain.UnitTests/            # Kiểm thử đơn vị 11 quy tắc QT01–QT11 (xUnit)
+    └── LibHub.API.IntegrationTests/        # Kiểm thử tích hợp End-to-End API (WebApplicationFactory + Testcontainers)
+            </pre>
+
+            <div class="callout">
+                <strong>Lưu ý về Repository Pattern:</strong> Thay vì tạo 12 interface <code>IBookRepository</code>, <code>IAuthorRepository</code>... gây dư thừa (abstraction leak), tầng Application sử dụng trực tiếp <code>IApplicationDbContext</code> (cung cấp các <code>DbSet&lt;T&gt;</code> và <code>SaveChangesAsync</code>) cho các truy vấn LINQ linh hoạt (phân trang, lọc, projection DTO), kết hợp <code>IUnitOfWork</code> để quản lý Transaction tường minh ở các luồng ghi phức tạp.
+            </div>
+        </section>
+
+        <!-- SECTION 5: FRONTEND FOLDER STRUCTURE -->
+        <section id="s5">
+            <h2><span class="sec-tag">05</span> Cấu trúc Thư mục Frontend Chi tiết (React + TypeScript)</h2>
+            <p>Tuân thủ nghiêm ngặt luồng phụ thuộc một chiều: <code>API Service &rarr; DTO &rarr; Zod Schema &rarr; Mapper &rarr; Domain Model &rarr; Custom Hook &rarr; UI Component / Page</code>.</p>
+
+            <pre>
+libhub-web/
+├── public/
+├── src/
+│   ├── app/                                # Khởi tạo ứng dụng cấp cao
+│   │   ├── App.tsx                         # Root component bọc Providers
+│   │   ├── Providers.tsx                   # QueryClientProvider (TanStack Query), Toaster, Theme
+│   │   └── Router.tsx                      # Cấu hình React Router v7 + ProtectedRoute (RBAC)
+│   │
+│   ├── shared/                             # Thành phần dùng chung toàn dự án
+│   │   ├── api/
+│   │   │   ├── axiosClient.ts              # Axios instance, Request Interceptor (gắn Bearer Token),
+│   │   │   │                               # Response Interceptor (xử lý 401 Refresh Token Rotation & RFC 7807)
+│   │   │   └── queryKeys.ts                # Quản lý tập trung Query Keys cho TanStack Query
+│   │   ├── components/
+│   │   │   ├── ui/                         # shadcn/ui primitives (Button, Input, Dialog, Table, Badge...)
+│   │   │   ├── layout/                     # AdminLayout, ReaderLayout, Sidebar, TopNavbar
+│   │   │   └── common/                     # DataTablePagination, StatusBadge, QrScannerModal, ErrorFallback
+│   │   ├── stores/
+│   │   │   └── useAuthStore.ts             # Zustand store lưu AccessToken, UserProfile, Roles, Permissions
+│   │   ├── utils/                          # formatCurrency.ts, formatDate.ts, handleApiError.ts
+│   │   └── constants/                      # permissions.ts, routes.ts
+│   │
+│   ├── features/                           # Chia theo nghiệp vụ (Feature-based Modules)
+│   │   ├── auth/
+│   │   │   ├── api/authApi.ts
+│   │   │   ├── dtos/authDto.ts
+│   │   │   ├── schemas/authSchema.ts       # Zod 4 validation cho LoginForm & Response DTO
+│   │   │   ├── hooks/useAuthMutations.ts
+│   │   │   └── pages/LoginPage.tsx
+│   │   │
+│   │   ├── books/                          # Quản lý đầu sách & bản sao
+│   │   │   ├── api/bookApi.ts              # Gọi GET /books, POST /books, POST /books/{id}/copies
+│   │   │   ├── dtos/bookDto.ts             # Kiểu dữ liệu thô từ Backend JSON
+│   │   │   ├── schemas/bookSchema.ts       # Zod schema parse DTO & validate CreateBookForm
+│   │   │   ├── mappers/bookMapper.ts       # Chuyển BookDto -> BookModel (tính cờ isAvailable, format giá)
+│   │   │   ├── models/bookModel.ts         # Kiểu dữ liệu sạch phục vụ UI
+│   │   │   ├── hooks/useBooks.ts           # useQuery & useMutation (invalidate ['books'])
+│   │   │   ├── components/                 # BookTable.tsx, BookFormDialog.tsx, BookCopyDrawer.tsx
+│   │   │   └── pages/                      # BookCatalogPage.tsx (Reader), BookManagementPage.tsx (Librarian)
+│   │   │
+│   │   ├── readers/                        # Quản lý bạn đọc & Thẻ QR động
+│   │   │   ├── api/readerApi.ts
+│   │   │   ├── schemas/readerSchema.ts
+│   │   │   ├── mappers/readerMapper.ts
+│   │   │   ├── models/readerModel.ts
+│   │   │   ├── hooks/useDynamicQr.ts       # Tự động refetch mỗi 30s để làm mới mã QR động
+│   │   │   ├── components/DynamicQrCard.tsx # Hiển thị QR + thanh đếm ngược 60s
+│   │   │   └── pages/                      # MyLibraryCardPage.tsx, ReaderManagementPage.tsx
+│   │   │
+│   │   ├── loans/                          # Nghiệp vụ Mượn - Trả - Gia hạn
+│   │   │   ├── api/loanApi.ts
+│   │   │   ├── schemas/loanSchema.ts
+│   │   │   ├── mappers/loanMapper.ts
+│   │   │   ├── models/loanModel.ts
+│   │   │   ├── hooks/useLoans.ts
+│   │   │   ├── components/                 # BorrowDeskForm.tsx, ReturnBookDialog.tsx
+│   │   │   └── pages/                      # CirculationDeskPage.tsx (Quầy thủ thư), MyLoansPage.tsx (Bạn đọc)
+│   │   │
+│   │   ├── reservations/                   # Hàng chờ đặt trước
+│   │   ├── fines/                          # Quản lý công nợ & thu phạt
+│   │   └── reports/                        # Dashboard thống kê & dự báo
+│   │
+│   └── main.tsx
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+            </pre>
+        </section>
+
+        <!-- SECTION 6: DATABASE DESIGN & ERD -->
+        <section id="s6">
+            <h2><span class="sec-tag">06</span> Thiết kế Cơ sở Dữ liệu PostgreSQL & ERD</h2>
+
+            <h3>6.1 Sơ đồ Quan hệ Thực thể (ERD - Textual Notation)</h3>
+            <pre>
+[AspNetUsers (Identity)] 1 ──── 0..1 [Readers] 1 ──── 1 [LibraryCards]
+        │                                │
+        │ (1:N Librarian)                │ (1:N Reader)
+        ▼                                ▼
+     [Loans] ◄───────────────────────────┘
+        │ (1:N)
+        ▼
+   [LoanItems] N ──── 1 [BookCopies] N ──── 1 [Books] N ──── 1 [Authors]
+        │                                       │
+        │ (1:0..1)                              ├── N ──── 1 [Categories]
+        ▼                                       │
+     [Fines]                                    └── 1 ──── N [Reservations] N ──── 1 [Readers]
+            </pre>
+
+            <h3>6.2 Đặc tả Chi tiết Các Bảng Dữ liệu (PostgreSQL Schema)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 17%;">Tên Bảng</th>
+                            <th style="width: 24%;">Cột & Kiểu dữ liệu</th>
+                            <th style="width: 24%;">Ràng buộc & Index</th>
+                            <th>Mô tả nghiệp vụ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>readers</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>user_id</code> (uuid)<br>
+                                <code>student_code</code> (varchar(20))<br>
+                                <code>full_name</code> (varchar(120))<br>
+                                <code>class_name</code> (varchar(50))<br>
+                                <code>phone</code> (varchar(15))
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: user_id &rarr; AspNetUsers</span><br>
+                                <span class="badge b-uq">UQ: user_id, student_code</span><br>
+                                <span class="badge b-idx">IDX: full_name</span>
+                            </td>
+                            <td>Hồ sơ bạn đọc liên kết 1-1 với tài khoản đăng nhập hệ thống.</td>
+                        </tr>
+                        <tr>
+                            <td><code>library_cards</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>reader_id</code> (uuid)<br>
+                                <code>card_number</code> (varchar(20))<br>
+                                <code>issued_date</code> (timestamptz)<br>
+                                <code>expiry_date</code> (timestamptz)<br>
+                                <code>status</code> (varchar(20))
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: reader_id &rarr; readers</span><br>
+                                <span class="badge b-uq">UQ: reader_id, card_number</span>
+                            </td>
+                            <td>Thẻ thư viện (1-1 với Reader). <code>status</code>: <code>Active</code>, <code>Locked</code>, <code>Expired</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>authors</code> &<br><code>categories</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>name</code> (varchar(150))<br>
+                                <code>description</code> (text)
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-uq">UQ: name</span>
+                            </td>
+                            <td>Danh mục chuẩn hóa tác giả và thể loại sách.</td>
+                        </tr>
+                        <tr>
+                            <td><code>books</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>isbn</code> (varchar(20))<br>
+                                <code>title</code> (varchar(255))<br>
+                                <code>author_id</code> (uuid)<br>
+                                <code>category_id</code> (uuid)<br>
+                                <code>publisher</code> (varchar(150))<br>
+                                <code>publish_year</code> (int)<br>
+                                <code>price</code> (numeric(12,2))<br>
+                                <code>cover_url</code> (varchar(500))<br>
+                                <code>is_deleted</code> (boolean)
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: author_id, category_id</span><br>
+                                <span class="badge b-uq">UQ: isbn</span><br>
+                                <span class="badge b-idx">IDX: title, category_id</span><br>
+                                <code>CHECK (price &gt;= 0)</code>
+                            </td>
+                            <td>Thông tin đầu sách. Cột <code>price</code> là căn cứ tính trần phạt trễ hạn (QT04) và phạt mất/hỏng (QT07). Hỗ trợ Soft Delete.</td>
+                        </tr>
+                        <tr>
+                            <td><code>book_copies</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>book_id</code> (uuid)<br>
+                                <code>copy_code</code> (varchar(30))<br>
+                                <code>shelf_location</code> (varchar(50))<br>
+                                <code>status</code> (varchar(20))<br>
+                                <code>xmin</code> (uint - System Col)
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: book_id &rarr; books</span><br>
+                                <span class="badge b-uq">UQ: copy_code</span><br>
+                                <span class="badge b-idx">IDX: (book_id, status)</span>
+                            </td>
+                            <td>Từng cuốn sách vật lý. <code>status</code>: <code>Available</code>, <code>Borrowed</code>, <code>Reserved</code>, <code>Lost</code>, <code>Damaged</code>. Dùng <code>xmin</code> của PostgreSQL làm Optimistic Concurrency Token.</td>
+                        </tr>
+                        <tr>
+                            <td><code>loans</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>reader_id</code> (uuid)<br>
+                                <code>librarian_id</code> (uuid)<br>
+                                <code>borrow_date</code> (timestamptz)<br>
+                                <code>note</code> (varchar(500))
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: reader_id, librarian_id</span><br>
+                                <span class="badge b-idx">IDX: reader_id, borrow_date</span>
+                            </td>
+                            <td>Phiếu mượn tổng (Header) ghi nhận phiên giao dịch tại quầy thủ thư.</td>
+                        </tr>
+                        <tr>
+                            <td><code>loan_items</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>loan_id</code> (uuid)<br>
+                                <code>book_copy_id</code> (uuid)<br>
+                                <code>due_date</code> (timestamptz)<br>
+                                <code>return_date</code> (timestamptz?)<br>
+                                <code>renewal_count</code> (int)<br>
+                                <code>status</code> (varchar(20))
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: loan_id, book_copy_id</span><br>
+                                <span class="badge b-idx">IDX: (status, due_date)</span><br>
+                                <code>CHECK (renewal_count BETWEEN 0 AND 2)</code>
+                            </td>
+                            <td>Chi tiết từng cuốn sách được mượn. Tách <code>due_date</code> và <code>return_date</code> xuống <code>loan_items</code> giúp bạn đọc có thể trả lẻ từng cuốn hoặc gia hạn riêng từng cuốn.</td>
+                        </tr>
+                        <tr>
+                            <td><code>reservations</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>book_id</code> (uuid)<br>
+                                <code>reader_id</code> (uuid)<br>
+                                <code>assigned_copy_id</code> (uuid?)<br>
+                                <code>created_at</code> (timestamptz)<br>
+                                <code>hold_expires_at</code> (timestamptz?)<br>
+                                <code>status</code> (varchar(20))
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: book_id, reader_id</span><br>
+                                <span class="badge b-idx">IDX: (book_id, status, created_at)</span>
+                            </td>
+                            <td>Hàng chờ đặt trước theo đầu sách. Index tổ hợp hỗ trợ truy vấn FIFO nhanh người đứng đầu hàng chờ.</td>
+                        </tr>
+                        <tr>
+                            <td><code>fines</code></td>
+                            <td>
+                                <code>id</code> (uuid)<br>
+                                <code>reader_id</code> (uuid)<br>
+                                <code>loan_item_id</code> (uuid)<br>
+                                <code>reason</code> (varchar(20))<br>
+                                <code>amount</code> (numeric(12,2))<br>
+                                <code>status</code> (varchar(20))<br>
+                                <code>paid_at</code> (timestamptz?)<br>
+                                <code>collected_by_id</code> (uuid?)
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id</span><br>
+                                <span class="badge b-fk">FK: reader_id, loan_item_id</span><br>
+                                <span class="badge b-idx">IDX: (reader_id, status)</span>
+                            </td>
+                            <td>Khoản phạt phát sinh khi trả trễ, làm hỏng hoặc mất sách. <code>status</code>: <code>Unpaid</code>, <code>Paid</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>refresh_tokens</code> &<br><code>system_settings</code></td>
+                            <td>
+                                <code>refresh_tokens</code>: <code>id</code>, <code>user_id</code>, <code>token_hash</code>, <code>expires_at</code>, <code>revoked_at</code>, <code>replaced_by_token</code><br>
+                                <code>system_settings</code>: <code>key</code> (PK), <code>value</code>, <code>description</code>
+                            </td>
+                            <td>
+                                <span class="badge b-pk">PK: id / key</span><br>
+                                <span class="badge b-idx">IDX: token_hash</span>
+                            </td>
+                            <td>Quản lý Refresh Token Rotation và tham số động (<code>MaxBooksPerReader=5</code>, <code>DefaultLoanDays=14</code>, <code>FinePerDay=2000</code>).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 7: RESTFUL API DESIGN -->
+        <section id="s7">
+            <h2><span class="sec-tag">07</span> Thiết kế RESTful API Specification</h2>
+            <p>Tất cả API sử dụng tiền tố phiên bản <code>/api/v1</code>, định dạng JSON (camelCase), chuẩn phản hồi phân trang thống nhất và mã lỗi RFC 7807.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 85px;">Method</th>
+                            <th style="width: 28%;">Endpoint</th>
+                            <th style="width: 15%;">Role / Perm</th>
+                            <th>Request / Response DTO & Status Codes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Auth -->
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/auth/login</code></td>
+                            <td>Public</td>
+                            <td><strong>Req:</strong> <code>{ username, password }</code><br><strong>Res (200):</strong> <code>{ accessToken, refreshToken, expiresIn, user }</code> | <strong>401</strong> Sai thông tin.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/auth/refresh</code></td>
+                            <td>Public</td>
+                            <td><strong>Req:</strong> <code>{ accessToken, refreshToken }</code><br><strong>Res (200):</strong> Cặp token mới (Rotation) | <strong>401</strong> Token hết hạn hoặc bị tái sử dụng.</td>
+                        </tr>
+                        <!-- Books -->
+                        <tr>
+                            <td><span class="method get">GET</span></td>
+                            <td><code>/api/v1/books</code></td>
+                            <td>Authenticated</td>
+                            <td><strong>Query:</strong> <code>?search=&amp;categoryId=&amp;authorId=&amp;page=1&amp;pageSize=10&amp;sortBy=title</code><br><strong>Res (200):</strong> <code>PaginatedList&lt;BookSummaryDto&gt;</code> (kèm <code>availableCopies</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/books</code></td>
+                            <td>Admin, Librarian</td>
+                            <td><strong>Req:</strong> <code>CreateBookDto { isbn, title, authorId, categoryId, price, ... }</code><br><strong>Res (201):</strong> <code>BookDetailDto</code> | <strong>409</strong> Trùng mã ISBN.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/books/{bookId}/copies</code></td>
+                            <td>Admin, Librarian</td>
+                            <td><strong>Req:</strong> <code>{ copyCode, shelfLocation }</code> (hoặc tạo hàng loạt)<br><strong>Res (201):</strong> <code>BookCopyDto</code> | <strong>409</strong> Trùng <code>copyCode</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method delete">DELETE</span></td>
+                            <td><code>/api/v1/books/{bookId}</code></td>
+                            <td>Admin, Librarian</td>
+                            <td><strong>Res (204):</strong> Xóa thành công | <strong>422</strong> Vi phạm <strong>QT10</strong> (còn bản sao đang mượn/đặt trước).</td>
+                        </tr>
+                        <!-- Readers & QR -->
+                        <tr>
+                            <td><span class="method get">GET</span></td>
+                            <td><code>/api/v1/readers/me/qr-code</code></td>
+                            <td>Reader</td>
+                            <td><strong>Res (200):</strong> <code>{ qrPayload, expiresAt, ttlSeconds: 60 }</code> (Token ký số HMAC động).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method patch">PATCH</span></td>
+                            <td><code>/api/v1/readers/{id}/card/status</code></td>
+                            <td>Admin, Librarian</td>
+                            <td><strong>Req:</strong> <code>{ action: "Lock" | "Unlock" | "Renew", extendMonths? }</code><br><strong>Res (200):</strong> <code>LibraryCardDto</code>.</td>
+                        </tr>
+                        <!-- Loans -->
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/loans</code></td>
+                            <td>Librarian</td>
+                            <td><strong>Req:</strong> <code>{ qrPayload?, cardNumber?, copyCodes: string[], note? }</code><br><strong>Res (201):</strong> <code>LoanDetailDto</code> | <strong>422</strong> Vi phạm <code>QT01, QT02, QT05, QT06, QT09</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/loans/return</code></td>
+                            <td>Librarian</td>
+                            <td><strong>Req:</strong> <code>{ copyCode, condition: "Normal" | "Damaged" | "Lost" }</code><br><strong>Res (200):</strong> <code>ReturnResultDto { loanItem, generatedFine?, assignedReservation? }</code> | <strong>422</strong> Vi phạm <strong>QT11</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/loan-items/{id}/renew</code></td>
+                            <td>Reader, Librarian</td>
+                            <td><strong>Res (200):</strong> <code>LoanItemDto { newDueDate, renewalCount }</code> | <strong>422</strong> Vi phạm <strong>QT03</strong> (quá 2 lần, quá hạn hoặc có đặt trước).</td>
+                        </tr>
+                        <!-- Reservations & Fines -->
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/reservations</code></td>
+                            <td>Reader</td>
+                            <td><strong>Req:</strong> <code>{ bookId }</code> | <strong>Res (201):</strong> <code>ReservationDto { queuePosition }</code> | <strong>422</strong> Sách vẫn còn bản sao Available.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/fines/{fineId}/pay</code></td>
+                            <td>Librarian</td>
+                            <td><strong>Res (200):</strong> <code>FineDto { status: "Paid", paidAt }</code>.</td>
+                        </tr>
+                        <!-- Reports & AI -->
+                        <tr>
+                            <td><span class="method get">GET</span></td>
+                            <td><code>/api/v1/reports/dashboard</code></td>
+                            <td>Admin, Librarian</td>
+                            <td><strong>Res (200):</strong> <code>{ activeLoans, overdueCount, totalFinesCollected, topBooks, topReaders }</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/v1/advisor/recommend</code></td>
+                            <td>Reader</td>
+                            <td><strong>Req:</strong> <code>{ prompt: string }</code> | <strong>Res (200):</strong> <code>{ answer, recommendedBooks[], isFallbackUsed }</code>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 8: AUTHENTICATION, AUTHORIZATION & SECURITY -->
+        <section id="s8">
+            <h2><span class="sec-tag">08</span> Thiết kế Authentication, Authorization & Security</h2>
+
+            <h3>8.1 Cơ chế Xác thực & Refresh Token Rotation</h3>
+            <ul>
+                <li><strong>Access Token (JWT):</strong> Thời hạn sống ngắn (<strong>15 phút</strong>), ký bằng thuật toán <code>HMAC-SHA256</code> (hoặc RSA), chứa các Claims: <code>sub</code> (UserId), <code>role</code>, <code>permission</code>, <code>jti</code>. Lưu trên RAM (Zustand state) ở Frontend, không lưu vào <code>localStorage</code> để chống tấn công XSS.</li>
+                <li><strong>Refresh Token Rotation:</strong> Thời hạn <strong>7 ngày</strong>, gửi qua <code>HttpOnly; Secure; SameSite=Strict</code> Cookie (hoặc xoay vòng qua endpoint <code>/auth/refresh</code>). Mỗi lần làm mới token, token cũ bị đánh dấu <code>revoked_at</code> và sinh token mới. Nếu phát hiện một Refresh Token đã thu hồi bị dùng lại (Reuse Detection), hệ thống lập tức vô hiệu hóa toàn bộ chuỗi token của người dùng đó.</li>
+            </ul>
+
+            <h3>8.2 Phân quyền Kết hợp Role & Permission (Policy-Based AuthZ)</h3>
+            <p>Thay vì hardcode <code>[Authorize(Roles = "Admin,Librarian")]</code> rải rác, hệ thống định nghĩa các hằng số Permission (VD: <code>Permissions.Loans.Create</code>, <code>Permissions.Books.Manage</code>) gán cho từng Role trong Database. Attribute tùy chỉnh <code>[HasPermission(Permissions.Loans.Create)]</code> giúp dễ dàng mở rộng quyền hạn về sau.</p>
+            <p><strong>Chống lỗ hổng IDOR (Broken Object Level Authorization):</strong> Với các endpoint của <code>Reader</code> (xem lịch sử mượn, gia hạn sách, hủy đặt trước), Handler luôn đối chiếu <code>currentUserService.UserId</code> lấy từ JWT Claims với <code>reader.UserId</code> của tài nguyên; nếu không khớp trả về HTTP <code>403 Forbidden</code>.</p>
+
+            <h3>8.3 Cơ chế Bảo mật Mã QR Động (QT09)</h3>
+            <pre>
+Payload định dạng:  &lt;CardNumber&gt;.&lt;UnixTimestamp&gt;.&lt;Nonce8Chars&gt;.&lt;HMAC_SHA256_Signature&gt;
+Ví dụ:             LIB20260045.1795924800.a8f92c1b.9f8e7d6c5b4a...
+
+Quy trình xác thực tại Backend khi Thủ thư quét QR:
+1. Tách chuỗi và tính lại HMAC-SHA256 với SecretKey trên server -> Sai chữ ký => Từ chối (ERR_INVALID_QR).
+2. Kiểm tra |ServerUtcNow - UnixTimestamp| &lt;= 60 giây -> Quá 60s => Từ chối (ERR_QR_EXPIRED).
+3. Kiểm tra `Nonce` trong `IMemoryCache`: Nếu đã tồn tại => Từ chối (ERR_QR_ALREADY_USED).
+4. Lưu `Nonce` vào `IMemoryCache` với TTL = 65 giây (đảm bảo mỗi mã QR chỉ quét thành công đúng 1 lần).
+            </pre>
+
+            <h3>8.4 Phòng chống OWASP Top 10</h3>
+            <ul>
+                <li><strong>Rate Limiting:</strong> Sử dụng .NET Built-in <code>RateLimiter</code>: giới hạn tối đa <strong>5 request/phút/IP</strong> cho endpoint <code>/auth/login</code> (chống Brute-force) và <strong>100 request/phút/User</strong> cho các API nghiệp vụ.</li>
+                <li><strong>SQL Injection:</strong> Toàn bộ truy vấn sử dụng EF Core LINQ / Parameterized Queries, cấm cộng chuỗi SQL thô.</li>
+                <li><strong>CORS & Security Headers:</strong> Chỉ mở CORS cho Origin của Frontend hợp lệ; bổ sung các header <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, HSTS.</li>
+            </ul>
+        </section>
+
+        <!-- SECTION 9: CRITICAL BUSINESS FLOWS & CONCURRENCY -->
+        <section id="s9">
+            <h2><span class="sec-tag">09</span> Luồng Xử lý Nghiệp vụ Trọng tâm & Xử lý Đồng thời</h2>
+
+            <h3>9.1 Sequence Diagram: Mượn sách & Chống tranh chấp đồng thời (Race Condition)</h3>
+            <p>Tình huống thực tế: Hai thủ thư tại hai quầy khác nhau cùng quét một mã bản sao sách <code>BK001-C01</code> cho hai sinh viên tại cùng một mili-giây.</p>
+            <pre>
+Librarian A              LoansController          CreateLoanHandler           PostgreSQL DB
+     │                          │                         │                         │
+     │── POST /loans (C01) ────&gt;│                         │                         │
+     │                          │── Send(Command) ───────&gt;│                         │
+     │                          │                         │── BEGIN TRANSACTION ─────&gt;│
+     │                          │                         │── SELECT * FROM         │
+     │                          │                         │   book_copies WHERE     │
+     │                          │                         │   code='C01' FOR UPDATE─&gt;│ (Row Lock được giữ)
+     │                          │                         │&lt;─ BookCopy (Available) ──│
+     │                          │                         │                         │
+     │    [Librarian B cùng lúc gửi POST /loans (C01)]    │── SELECT ... FOR UPDATE─&gt;│ (Chờ Lock giải phóng...)
+     │                          │                         │                         │
+     │                          │                         │── Kiểm tra QT01..QT09   │
+     │                          │                         │── INSERT Loan, LoanItem │
+     │                          │                         │── UPDATE status=Borrowed│
+     │                          │                         │── COMMIT TRANSACTION ────&gt;│ (Giải phóng Row Lock)
+     │&lt;─ 201 Created ───────────│&lt;─ LoanDetailDto ────────│                         │
+     │                          │                         │                         │
+     │    [Librarian B nhận kết quả sau Lock]             │&lt;─ BookCopy (Borrowed) ───│
+     │                          │                         │── QT06 Fail! Rollback ──&gt;│
+     │    [Librarian B nhận 422: Sách đã được mượn]       │                         │
+            </pre>
+
+            <h3>9.2 Flowchart: Quy trình Trả sách, Tính phạt & Điều phối Hàng chờ (QT04, QT07, QT08, QT11)</h3>
+            <pre>
+[Bắt đầu: Thủ thư quét CopyCode + chọn Tình trạng (Normal / Damaged / Lost)]
+       │
+       ▼
+[Tìm LoanItem đang mở] ──(Không thấy hoặc đã Returned [QT11])──&gt; [Trả lỗi 422: Phiếu đã trả]
+       │ (Hợp lệ)
+       ▼
+[Kiểm tra quá hạn: ReturnDate &gt; DueDate?]
+   ├── Có ──&gt; Tính ngày trễ D = Ceil(ReturnDate - DueDate)
+   │          FineAmount = Min(D * FinePerDay, Book.Price) [QT04] -> Tạo Fine (Unpaid)
+   └── Không ──&gt; Không phạt trễ
+       │
+       ▼
+[Kiểm tra tình trạng sách trả về]
+   ├── Damaged / Lost ──&gt; FineAmount = Book.Price * Factor [QT07] -> Tạo Fine (Unpaid)
+   │                      Cập nhật BookCopy.Status = Damaged / Lost -> [Kết thúc &amp; Commit]
+   │
+   └── Normal ──&gt; [Kiểm tra hàng chờ Reservation của đầu sách này (FIFO)]
+                     ├── Có người đang chờ (Pending) ──&gt; Cập nhật BookCopy.Status = Reserved
+                     │                                   Gán cho người đầu hàng chờ, HoldExpiresAt = Now + 48h [QT08]
+                     │                                   Gửi thông báo nhận sách
+                     └── Không có người chờ ───────────&gt; Cập nhật BookCopy.Status = Available
+       │
+       ▼
+[Cập nhật LoanItem.Status = Returned, ReturnDate = Now] &rarr; [Commit Transaction]
+            </pre>
+        </section>
+
+        <!-- SECTION 10: ERROR HANDLING, LOGGING, VALIDATION & CACHING -->
+        <section id="s10">
+            <h2><span class="sec-tag">10</span> Chiến lược Xử lý Lỗi, Logging, Validation & Caching</h2>
+
+            <h3>10.1 Chuẩn hóa Xử lý Lỗi (Global Exception Middleware + RFC 7807)</h3>
+            <p>Mọi ngoại lệ không bắt cục bộ đều đi qua <code>GlobalExceptionMiddleware</code> để ánh xạ thành JSON <code>ProblemDetails</code> thống nhất, tuyệt đối không rò rỉ Stack Trace ở môi trường Production:</p>
+            <ul>
+                <li><code>ValidationException</code> (FluentValidation) &rarr; <strong>HTTP 400 Bad Request</strong> (kèm danh sách <code>errors</code> theo từng field).</li>
+                <li><code>DomainRuleException</code> (Vi phạm QT01–QT11) &rarr; <strong>HTTP 422 Unprocessable Entity</strong> (kèm <code>errorCode</code> tường minh như <code>ERR_MAX_LOAN_EXCEEDED</code>, <code>ERR_UNPAID_FINES</code>).</li>
+                <li><code>NotFoundException</code> &rarr; <strong>HTTP 404 Not Found</strong>.</li>
+                <li><code>ForbiddenAccessException</code> &rarr; <strong>HTTP 403 Forbidden</strong>.</li>
+                <li><code>DbUpdateConcurrencyException</code> &rarr; <strong>HTTP 409 Conflict</strong> (Xung đột cập nhật dữ liệu đồng thời).</li>
+            </ul>
+
+            <h3>10.2 Chiến lược Logging (Serilog)</h3>
+            <ul>
+                <li>Gắn <code>CorrelationId</code> (từ header <code>X-Correlation-ID</code> hoặc tự sinh UUID) vào mọi dòng log qua Serilog <code>LogContext</code>.</li>
+                <li>Ghi log mức <code>Information</code> cho các sự kiện nghiệp vụ quan trọng (Mượn sách, Trả sách, Thu tiền phạt, Khóa thẻ) kèm <code>UserId</code> và <code>EntityId</code>; mức <code>Warning</code> cho vi phạm quy tắc nghiệp vụ; mức <code>Error</code> cho lỗi hạ tầng.</li>
+            </ul>
+
+            <h3>10.3 Chiến lược Caching (Cache-Aside Pattern)</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Đối tượng Cache</th>
+                            <th>Cache Key</th>
+                            <th>TTL</th>
+                            <th>Chiến lược Invalidation (Xóa cache)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Danh sách Thể loại & Tác giả</td>
+                            <td><code>catalog:categories</code>, <code>catalog:authors</code></td>
+                            <td>30 phút</td>
+                            <td>Xóa key ngay khi Admin/Thủ thư Thêm/Sửa/Xóa thể loại hoặc tác giả.</td>
+                        </tr>
+                        <tr>
+                            <td>Tham số cấu hình hệ thống</td>
+                            <td><code>system:settings</code></td>
+                            <td>60 phút</td>
+                            <td>Xóa key ngay khi Admin cập nhật bảng <code>system_settings</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>QR Nonce chống dùng lại</td>
+                            <td><code>qr:nonce:{nonce}</code></td>
+                            <td>65 giây</td>
+                            <td>Tự động hết hạn theo TTL sau khi vượt qua cửa sổ 60s của QT09.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 11: TESTING & QA STRATEGY -->
+        <section id="s11">
+            <h2><span class="sec-tag">11</span> Chiến lược Testing & Quality Assurance (Testing Pyramid)</h2>
+            <p>Tất cả test case tuân thủ cấu trúc chuẩn <strong>AAA (Arrange – Act – Assert)</strong> và đặt tên theo quy ước <code>MethodName_StateUnderTest_ExpectedBehavior</code>.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Tầng Kiểm thử</th>
+                            <th style="width: 22%;">Công cụ</th>
+                            <th>Phạm vi & Kịch bản kiểm thử trọng tâm</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Backend Unit Tests</strong><br>(Tỷ trọng 60%)</td>
+                            <td>xUnit + Moq + FluentAssertions</td>
+                            <td>
+                                Kiểm thử độc lập 100% logic tầng Domain mà không cần DB:<br>
+                                • <code>CanBorrow_WhenActiveLoansEquals5_ThrowsDomainRuleException</code> (QT01)<br>
+                                • <code>CalculateFine_WhenOverdueExceedsBookPrice_CapsAtBookPrice</code> (QT04)<br>
+                                • <code>Renew_WhenBookHasPendingReservation_ThrowsException</code> (QT03)<br>
+                                • <code>ValidateQrToken_AtSecond61_ReturnsExpiredError</code> (QT09)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Backend Integration Tests</strong><br>(Tỷ trọng 25%)</td>
+                            <td>xUnit + <code>WebApplicationFactory</code> + Testcontainers (PostgreSQL)</td>
+                            <td>
+                                Chạy API thật trên container PostgreSQL tạm thời:<br>
+                                • Kiểm thử phân quyền RBAC: Reader gọi API tạo sách nhận <code>403</code>; Reader xem phiếu mượn của người khác nhận <code>403</code>.<br>
+                                • Kiểm thử luồng giao dịch: Mượn sách &rarr; Trả trễ &rarr; Kiểm tra bản ghi <code>Fine</code> &rarr; Mượn tiếp bị chặn (QT05) &rarr; Thanh toán phạt &rarr; Mượn thành công.<br>
+                                • Kiểm thử đồng thời (<code>Task.WhenAll</code>): 2 request cùng mượn 1 <code>CopyCode</code>, chỉ 1 request <code>201</code>, request còn lại <code>422</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Frontend Unit & Component Tests</strong><br>(Tỷ trọng 10%)</td>
+                            <td>Vitest + React Testing Library + MSW</td>
+                            <td>Kiểm thử Zod schemas, Mapper functions và các component quan trọng (Form mượn sách báo lỗi khi nhập quá 5 mã sách, Component thẻ QR tự động làm mới).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. End-to-End (E2E) Tests</strong><br>(Tỷ trọng 5%)</td>
+                            <td>Playwright</td>
+                            <td>Giả lập trình duyệt thật chạy 3 luồng cốt lõi: (1) Đăng nhập Thủ thư &amp; Lập phiếu mượn; (2) Trả sách có tính phạt; (3) Bạn đọc tra cứu &amp; đặt trước sách.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 12: DOCKER, CI/CD & DEPLOYMENT -->
+        <section id="s12">
+            <h2><span class="sec-tag">12</span> Chiến lược Docker, CI/CD & Deployment</h2>
+
+            <h3>12.1 Đóng gói Multi-stage Dockerfile & Docker Compose</h3>
+            <ul>
+                <li><strong>Backend Dockerfile:</strong> Stage 1 (<code>mcr.microsoft.com/dotnet/sdk:10.0</code>) thực hiện restore, build và publish; Stage 2 (<code>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</code>) chạy ứng dụng dưới user non-root (<code>appuser</code>) để tối ưu dung lượng (&lt; 120MB) và bảo mật.</li>
+                <li><strong>Frontend Dockerfile:</strong> Stage 1 (<code>node:22-alpine</code>) chạy <code>npm run build</code>; Stage 2 (<code>nginx:alpine</code>) phục vụ static files và cấu hình reverse proxy <code>/api</code> sang container Backend (tránh vấn đề CORS khi triển khai cùng domain).</li>
+                <li><strong>Docker Compose (<code>docker-compose.yml</code>):</strong> Định nghĩa 3 services: <code>postgres</code> (kèm volume <code>pgdata</code> và <code>healthcheck: pg_isready</code>), <code>api</code> (<code>depends_on: postgres (service_healthy)</code>, tự động chạy EF Core Migration khi khởi động trong môi trường dev/demo), và <code>web</code> (port 80/443).</li>
+            </ul>
+
+            <h3>12.2 Quy trình Git & GitHub Actions CI/CD</h3>
+            <ul>
+                <li><strong>Workflow:</strong> Feature Branch Workflow (<code>main</code> &larr; <code>develop</code> &larr; <code>feature/ten-chuc-nang</code>). Bắt buộc tạo Pull Request và pass CI trước khi merge.</li>
+                <li><strong>Conventional Commits:</strong> Chuẩn hóa message: <code>feat(loans): implement book renewal validation</code>, <code>fix(qr): enforce 60s nonce expiration</code>, <code>test(domain): add unit tests for QT01-QT05</code>.</li>
+                <li><strong>GitHub Actions Pipeline (<code>.github/workflows/ci.yml</code>):</strong> Kích hoạt khi <code>push</code> hoặc <code>pull_request</code> vào <code>main</code>/<code>develop</code>:
+                    <ol>
+                        <li>Job 1 (Backend): <code>dotnet restore</code> &rarr; <code>dotnet build --no-restore</code> &rarr; <code>dotnet test --collect:"XPlat Code Coverage"</code>.</li>
+                        <li>Job 2 (Frontend): <code>npm ci</code> &rarr; <code>npm run lint</code> &rarr; <code>npm run typecheck</code> &rarr; <code>npm run test</code> &rarr; <code>npm run build</code>.</li>
+                        <li>Job 3 (Docker Build Verify): Kiểm tra build thành công cả 2 Docker images.</li>
+                    </ol>
+                </li>
+            </ul>
+
+            <h3>12.3 Hướng triển khai thực tế trên VPS / Cloud Server</h3>
+            <p>Cài đặt Docker Engine trên Ubuntu Server (2 vCPU, 4GB RAM), cấu hình Nginx Reverse Proxy ngoài cùng kết hợp <strong>Certbot (Let's Encrypt SSL)</strong> để cấp chứng chỉ HTTPS, lưu trữ thông tin nhạy cảm (<code>ConnectionStrings</code>, <code>JwtSecret</code>, <code>QrHmacSecret</code>) trong file <code>.env</code> được phân quyền <code>chmod 600</code> trên server (không commit lên Git).</p>
+        </section>
+
+        <!-- SECTION 13: IMPLEMENTATION ROADMAP -->
+        <section id="s13">
+            <h2><span class="sec-tag">13</span> Đề xuất Lộ trình Triển khai theo Giai đoạn</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Giai đoạn</th>
+                            <th>Hạng mục công việc trọng tâm</th>
+                            <th style="width: 28%;">Tiêu chí hoàn thành (DoD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Giai đoạn 1</strong><br>(Tuần 1–2)</td>
+                            <td>Khởi tạo Solution .NET 10 (4 lớp) & Frontend React/Vite; Thiết kế EF Core Entities, Fluent API, Migrations & DataSeeder; Cấu hình Docker Compose & GitHub Actions CI.</td>
+                            <td>Chạy lệnh <code>docker compose up</code> khởi tạo thành công DB PostgreSQL, Swagger UI và trang chủ React; CI badge xanh.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giai đoạn 2</strong><br>(Tuần 3–4)</td>
+                            <td>Xây dựng hoàn chỉnh tầng <strong>Domain</strong> (Entities, Value Objects, 11 quy tắc QT01–QT11) và viết bộ Unit Tests bao phủ toàn bộ quy tắc nghiệp vụ.</td>
+                            <td>100% quy tắc QT01–QT11 có Unit Test pass; Domain không phụ thuộc bất kỳ thư viện ngoài nào.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giai đoạn 3</strong><br>(Tuần 5–7)</td>
+                            <td>Phát triển module Auth (Identity + JWT + Refresh Token Rotation), Quản lý Sách/Bản sao, Quản lý Bạn đọc & Thẻ QR động HMAC (60s).</td>
+                            <td>Đăng nhập phân quyền 3 vai trò hoạt động; Sinh và quét xác thực được mã QR động qua API & UI.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giai đoạn 4</strong><br>(Tuần 8–10)</td>
+                            <td>Phát triển nghiệp vụ Lưu thông cốt lõi: Mượn sách (kèm Row Locking), Trả sách & Tính phạt tự động, Gia hạn sách, Hàng chờ Đặt trước 48h & Thu phạt.</td>
+                            <td>Chạy thông suốt luồng Mượn &rarr; Gia hạn &rarr; Trả trễ &rarr; Nộp phạt trên giao diện Thủ thư và Bạn đọc.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giai đoạn 5</strong><br>(Tuần 11–12)</td>
+                            <td>Triển khai Báo cáo thống kê & Các chức năng mở rộng đã chọn (Trợ lý AI gợi ý sách kèm Fallback, Dịch vụ thông báo tự động / Dự báo).</td>
+                            <td>Mỗi thành viên hoàn thiện và demo được module mở rộng phụ trách.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giai đoạn 6</strong><br>(Tuần 13–14)</td>
+                            <td>Hoàn thiện Integration Tests (<code>WebApplicationFactory</code>), E2E Tests (Playwright), tối ưu hiệu năng truy vấn, kiểm tra bảo mật & đóng gói tài liệu nộp.</td>
+                            <td>Toàn bộ test suite xanh; Hoàn thiện báo cáo kỹ thuật, video demo và sẵn sàng bảo vệ.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
